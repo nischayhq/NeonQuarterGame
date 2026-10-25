@@ -20,6 +20,11 @@ namespace NeonQuarter
         private GarageManager garage;
         private bool paid, falseStart;
         private TournamentRun cup;
+        private readonly RacePerformance performance=new RacePerformance();
+        public int UpshiftCount=>performance.Upshifts;
+        public int PerfectShiftCount=>performance.PerfectUpshifts;
+        public int RejectedShiftCount=>performance.RejectedShifts;
+        public string DrivingTip=>performance.Tip(FalseStart,PlayerTime>0,Player.Simulation.PerfectLaunch,ReactionSeconds);
         public bool InTournament=>cup!=null;
         public bool CanAdvanceRound=>cup!=null&&cup.AwaitingNext;
         public string EventLabel=>cup==null?"QUICK RACE / 402 M":"NIGHT CUP / ROUND "+cup.Round+" OF 3";
@@ -47,7 +52,7 @@ namespace NeonQuarter
             SetPaused(false); Player.Configure(garage.BuildSpec());
             var enemy = cup!=null?cup.RivalSpec():new VehicleSpec { PeakTorqueNm = 254, MassKg = 1200, TireGrip = 1.15 };
             Rival.Configure(enemy); State = RaceState.Ready; Countdown = 3; Elapsed = PlayerTime = RivalTime = 0;
-            ReactionSeconds=-1;TrapSpeedKph=0;RewardCredits=0;ResultSaved=false;
+            performance.Reset();ReactionSeconds=-1;TrapSpeedKph=0;RewardCredits=0;ResultSaved=false;
             Result = "BRAKE + GAS: BURNOUT. CLUTCH + GAS: READY TO STAGE."; paid = falseStart = false;
         }
         public void StartRace() { if (State == RaceState.Ready && !Paused) State = RaceState.Countdown; }
@@ -60,7 +65,11 @@ namespace NeonQuarter
             if (input.ConsumePause()) SetPaused(!Paused);
             int shift = input.ConsumeShift();
             if (!Paused && (State == RaceState.Ready || State == RaceState.Countdown || State == RaceState.Racing) && shift != 0)
-                Player.Shift(shift, input.Clutch);
+                {
+                bool accepted=Player.Shift(shift, input.Clutch);
+                if(State==RaceState.Racing && PlayerTime==0)
+                    performance.RecordShift(shift,accepted,Player.Transmission.LastShiftPerfect);
+            }
         }
         private void FixedUpdate()
         {
