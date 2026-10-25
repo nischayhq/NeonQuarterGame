@@ -9,6 +9,8 @@ namespace NeonQuarter
         private ProgressData data;
         public ProgressData Snapshot => data.Copy();
         public float Volume => data.Volume;
+        public float MusicVolume=>data.Volume*data.MusicLevel;
+        public float SfxVolume=>data.Volume*data.SfxLevel;
         public bool Haptics => data.Haptics;
         public string LastError { get; private set; }
         public event Action Changed;
@@ -59,6 +61,11 @@ namespace NeonQuarter
             if(wheels){build.OwnedWheels|=1<<style;build.WheelStyle=style;}
             else{build.OwnedKits|=1<<style;build.BodyKit=style;}
             return Commit(next);
+        }
+        public bool SetAudioLevels(float music,float sfx)
+        {
+            if(float.IsNaN(music)||float.IsInfinity(music)||music<0||music>1||float.IsNaN(sfx)||float.IsInfinity(sfx)||sfx<0||sfx>1)return false;
+            var n=data.Copy();n.MusicLevel=music;n.SfxLevel=sfx;return Commit(n);
         }
         public bool SetAudio(bool muted) { var n = data.Copy(); n.Volume = muted ? 0 : .65f; return Commit(n); }
         public bool SetHaptics(bool value) { var n = data.Copy(); n.Haptics = value; return Commit(n); }

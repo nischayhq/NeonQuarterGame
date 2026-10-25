@@ -16,6 +16,7 @@ namespace NeonQuarter
         [JsonProperty] public int Wins;
         [JsonProperty] public double BestSeconds;
         [JsonProperty] public float Volume = .65f;
+        [JsonProperty] public float MusicLevel=1, SfxLevel=1;
         [JsonProperty] public bool Haptics = true;
         [JsonProperty] public int OwnedCars = 1;
         [JsonProperty] public double FinalDrive = 4.1;
@@ -60,6 +61,7 @@ namespace NeonQuarter
             for(int i=0;i<6;i++)
                 if(!VehicleSpec.Finite(GearRatios[i]) || GearRatios[i]<.5 || GearRatios[i]>4.5 || (i>0 && GearRatios[i]>=GearRatios[i-1]))
                     throw new InvalidOperationException("Gear ratios must descend from first to sixth.");
+            if(!VehicleSpec.Finite(MusicLevel)||MusicLevel<0||MusicLevel>1||!VehicleSpec.Finite(SfxLevel)||SfxLevel<0||SfxLevel>1)throw new InvalidOperationException("Invalid audio level.");
             if (Credits < 0 || Credits > 100000000 || EngineLevel < 0 || EngineLevel > 5 ||
                 TireLevel < 0 || TireLevel > 5 || NosLevel < 0 || NosLevel > 5 || PaintIndex < 0 || PaintIndex > 5 ||
                 CarIndex < 0 || CarIndex > 2 || Races < 0 || Wins < 0 || Wins > Races ||

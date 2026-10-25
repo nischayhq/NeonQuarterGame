@@ -86,7 +86,7 @@ namespace NeonQuarter
                 var b=Button(footer,"",new Vector2(x,.13f),new Vector2(x+.21f,.87f),()=>{garage.Buy(part);RefreshGarage();});
                 upgrades[i]=b.GetComponentInChildren<Text>();
             }
-            audioLabel=Button(footer,"MUSIC / SFX",new Vector2(.72f,.52f),new Vector2(.98f,.87f),()=>garage.SetAudio(garage.Snapshot.Volume>0)).GetComponentInChildren<Text>();
+            audioLabel=Button(footer,"MUSIC / SFX",new Vector2(.72f,.52f),new Vector2(.98f,.87f),()=>workbench.Open(4)).GetComponentInChildren<Text>();
             Button(footer,"HAPTICS",new Vector2(.72f,.13f),new Vector2(.98f,.46f),()=>garage.SetHaptics(!garage.Snapshot.Haptics));
         }
         private Image Art(Transform parent,string name,string resource,Vector2 min,Vector2 max,bool preserve)
@@ -110,7 +110,7 @@ namespace NeonQuarter
             var spec=garage.BuildSpec();carTitle.text=new[]{"KITE GT","IRON V8","SPARROW RS"}[d.CarIndex];
             garageStats.text=$"{spec.PeakTorqueNm:0} NM TORQUE\n\n{spec.MassKg:0} KG  /  RWD\n\nBEST  {(d.BestSeconds>0?d.BestSeconds.ToString("0.000")+"s":"--")}\n\n{d.Wins} WINS  /  {d.Races} RUNS\nHAPTICS {(d.Haptics?"ON":"OFF")}";
             garageCar.sprite=world.SelectedSprite();garageCar.color=Color.white;
-            audioLabel.text=d.Volume>0?"MUSIC / SFX  ON":"MUSIC / SFX  OFF";
+            audioLabel.text=d.Volume>0?"AUDIO SETTINGS":"AUDIO SETTINGS / MUTED";
             for(int i=0;i<3;i++)
             {
                 var part=(UpgradePart)i;int level=garage.Level(part);

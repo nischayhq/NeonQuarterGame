@@ -20,11 +20,12 @@ namespace NeonQuarter
             garage=manager;changed=onChanged;font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             panel=Box(parent,"Workbench",new Vector2(.025f,.22f),new Vector2(.975f,.88f),new Color(.045f,.06f,.085f,.99f));
             panel.GetComponent<Image>().raycastTarget=true;
-            Btn(panel,"DEALERSHIP",.02f,.87f,.20f,.97f,()=>Open(0));
-            Btn(panel,"GEAR TUNING",.22f,.87f,.42f,.97f,()=>Open(1));
-            Btn(panel,"DYNO",.44f,.87f,.58f,.97f,()=>Open(2));
-            Btn(panel,"PARTS",.60f,.87f,.76f,.97f,()=>Open(3));
-            Btn(panel,"CLOSE",.78f,.87f,.98f,.97f,Close);
+            Btn(panel,"DEALERSHIP",.02f,.87f,.19f,.97f,()=>Open(0));
+            Btn(panel,"GEAR TUNING",.20f,.87f,.38f,.97f,()=>Open(1));
+            Btn(panel,"DYNO",.39f,.87f,.50f,.97f,()=>Open(2));
+            Btn(panel,"PARTS",.51f,.87f,.65f,.97f,()=>Open(3));
+            Btn(panel,"AUDIO",.68f,.87f,.81f,.97f,()=>Open(4));
+            Btn(panel,"CLOSE",.84f,.87f,.98f,.97f,Close);
             message=Label(panel,"",.03f,.01f,.97f,.10f,16);
             content=Box(panel,"Content",new Vector2(.02f,.12f),new Vector2(.98f,.84f),Color.clear);
             panel.gameObject.SetActive(false);
@@ -35,7 +36,7 @@ namespace NeonQuarter
             page=selected;panel.gameObject.SetActive(true);panel.SetAsLastSibling();
             foreach(Transform child in content){child.gameObject.SetActive(false);Destroy(child.gameObject);}
             message.text="";
-            if(page==0)Dealer();else if(page==1)Tune();else if(page==2)Dyno();else Parts();
+            if(page==0)Dealer();else if(page==1)Tune();else if(page==2)Dyno();else if(page==3)Parts();else AudioSettings();
         }
         private void Dealer()
         {
@@ -100,6 +101,28 @@ namespace NeonQuarter
         {
             bool ok=garage.EquipCosmetic(wheels,index);if(ok)changed?.Invoke();Open(3);
             message.text=ok?"EQUIPPED AND SAVED FOR THIS CAR":garage.LastError??"NOT ENOUGH CREDITS";
+        }
+        private void AudioSettings()
+        {
+            var d=garage.Snapshot;
+            Label(content,"AUDIO SETTINGS",.05f,.78f,.95f,.98f,26);
+            Label(content,"MUSIC  "+Mathf.RoundToInt(d.MusicLevel*100)+"%",.10f,.52f,.48f,.72f,23);
+            Label(content,"ENGINE / SFX  "+Mathf.RoundToInt(d.SfxLevel*100)+"%",.52f,.52f,.90f,.72f,23);
+            Btn(content,"-",.13f,.31f,.27f,.49f,()=>ChangeAudio(true,-.1f));
+            Btn(content,"+",.30f,.31f,.44f,.49f,()=>ChangeAudio(true,.1f));
+            Btn(content,"-",.56f,.31f,.70f,.49f,()=>ChangeAudio(false,-.1f));
+            Btn(content,"+",.73f,.31f,.87f,.49f,()=>ChangeAudio(false,.1f));
+            Btn(content,d.Volume>0?"MUTE ALL":"UNMUTE",.08f,.04f,.48f,.23f,()=>
+            {bool ok=garage.SetAudio(garage.Volume>0);Open(4);if(!ok)message.text=garage.LastError??"SETTING NOT SAVED";});
+            Btn(content,"TEST SFX",.52f,.04f,.92f,.23f,()=>GetComponentInParent<RaceAudio>()?.PreviewEffects());
+            message.text="Levels save immediately. Master mute preserves them. Music lowers during racing.";
+        }
+        private void ChangeAudio(bool music,float delta)
+        {
+            var d=garage.Snapshot;
+            float value=Mathf.Clamp01(Mathf.Round(((music?d.MusicLevel:d.SfxLevel)+delta)*10)/10);
+            bool ok=garage.SetAudioLevels(music?value:d.MusicLevel,music?d.SfxLevel:value);
+            Open(4);if(!ok)message.text=garage.LastError??"SETTING NOT SAVED";
         }
         private void Adjust(int i,double amount)
         {

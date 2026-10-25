@@ -113,6 +113,31 @@ namespace NeonQuarter.Tests
             save.Save(data);data.Credits=1000;save.Save(data);
             Assert.That(File.ReadAllText(Path.Combine(dir,"progress.json.pre-v3.bak")),Is.EqualTo(legacy));
         }
+        [Test]public void AudioLevelsPersistIndependentlyAndMutePreservesThem()
+        {
+            var save=new SaveSystem(dir);var garage=new GarageManager(save);
+            Assert.That(garage.SetAudioLevels(.2f,.8f),Is.True);garage.SetAudio(true);
+            Assert.That(garage.MusicVolume,Is.Zero);Assert.That(garage.SfxVolume,Is.Zero);
+            var reload=new GarageManager(save);Assert.That(reload.Snapshot.MusicLevel,Is.EqualTo(.2f));
+            Assert.That(reload.Snapshot.SfxLevel,Is.EqualTo(.8f));reload.SetAudio(false);
+            Assert.That(reload.MusicVolume,Is.EqualTo(.13f).Within(.0001));Assert.That(reload.SfxVolume,Is.EqualTo(.52f).Within(.0001));
+        }
+        [Test]public void InvalidAudioLevelsCannotBeSaved()
+        {
+            var garage=new GarageManager(new SaveSystem(dir));Assert.That(garage.SetAudioLevels(float.NaN,.5f),Is.False);
+            Assert.That(garage.SetAudioLevels(.5f,2),Is.False);Assert.That(garage.Snapshot.MusicLevel,Is.EqualTo(1));
+        }
+        [Test]public void FailedAudioSaveKeepsPriorSettings()
+        {
+            var save=new SaveSystem(dir);save.Save(new ProgressData());var garage=new GarageManager(save);
+            Directory.CreateDirectory(Path.Combine(dir,"progress.json.tmp"));Assert.That(garage.SetAudioLevels(.2f,.4f),Is.False);
+            Assert.That(garage.Snapshot.MusicLevel,Is.EqualTo(1));Assert.That(garage.Snapshot.SfxLevel,Is.EqualTo(1));
+        }
+        [Test]public void LegacySaveGetsAudioDefaultsWithoutChangingMute()
+        {
+            Directory.CreateDirectory(dir);File.WriteAllText(Path.Combine(dir,"progress.json"),"{\"SchemaVersion\":3,\"Volume\":0}");
+            var data=new SaveSystem(dir).Load();Assert.That(data.MusicLevel,Is.EqualTo(1));Assert.That(data.SfxLevel,Is.EqualTo(1));Assert.That(data.Volume,Is.Zero);
+        }
         [Test]public void MissingFieldsKeepSafeDefaults()
         {
             Directory.CreateDirectory(dir);File.WriteAllText(Path.Combine(dir,"progress.json"),"{\"Credits\":123}");

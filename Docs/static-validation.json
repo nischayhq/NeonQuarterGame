@@ -1,9 +1,9 @@
 {
   "scope": "Offline structure, metadata, lexical and asset integrity only",
-  "passed": 184,
+  "passed": 190,
   "failed": 0,
-  "csharp_files": 31,
-  "authored_unity_tests": 45,
+  "csharp_files": 33,
+  "authored_unity_tests": 53,
   "unity_editor_compilation": "NOT RUN \u2014 Editor unavailable",
   "unity_tests": "NOT RUN \u2014 Editor unavailable",
   "android_ios_builds": "NOT RUN \u2014 SDKs / Editor unavailable"

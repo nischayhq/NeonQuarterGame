@@ -1,16 +1,16 @@
-NEON QUARTER — PHASE 3B / NIGHT CUP
-Target: your existing Unity 6.6 (6000.6.7f1) project.
+NEON QUARTER — PHASE 4A / AUDIO, INPUT AND DIAGNOSTICS
+Target: existing Unity 6.6 (6000.6.7f1) NeonQuarter project.
 
-Stop Play Mode; import NeonQuarter-Phase3B.unitypackage; wait for compilation; Play.
-Includes all earlier updates AND the Phase 3A Image/Text startup hotfix.
-On the strip, tap EVENT: QUICK RACE to select NIGHT CUP, then STAGE.
-Win to unlock NEXT ROUND in results. Three saved wins earn the championship.
+Stop Play Mode. Import NeonQuarter-Phase4A.unitypackage, wait for compilation, then Play.
+Includes earlier updates and the Phase 3A startup fix. No Inspector wiring needed.
+Garage -> AUDIO SETTINGS (or workbench AUDIO tab): separate MUSIC and ENGINE/SFX levels.
+Use TEST SFX to check effects; master mute preserves both saved levels.
 
-Free entry. Three 402m rounds. First/second wins: 1,000 CR each.
-Final win: 1,000 CR plus 2,000 CR bonus in one save transaction.
-A valid loss pays the normal 250 CR but eliminates you. False starts/timeouts pay zero.
-App exit/workshop return resets the cup bracket. Earned saved credits remain.
-After the cup ends, the results action returns to Quick Race. Select Night Cup again to restart.
+Unity menu: Neon Quarter -> Validation -> Export Current Report.
+Run while playing to include runtime composition/UI checks.
+The report opens at Logs/NeonQuarter-validation.txt. Share it if startup or controls fail.
+This inspector does NOT run the Unity test suite or build the app.
 
-Schema remains 3. Packages and ProjectSettings are not replaced.
-Unity compilation/tests/runtime are NOT verified in this generation environment.
+Save schema remains 3, with defaulted additional audio fields.
+Packages, ProjectSettings and real save files are not included in this asset import.
+Unity compilation, gameplay, touch-device behavior and audio listening remain unverified here.
