@@ -1,0 +1,519 @@
+{
+  "files": [
+    {
+      "path": ".github/workflows/unity.yml",
+      "bytes": 675,
+      "sha256": "13aa38471a6653ff659a19abaea6ed05416abb7a8d8b3449e0ada528aec8055e"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 112,
+      "sha256": "b96a58ccc5413d521c7a3d0cd1009ef8f745f7c99131c902a29859d731ed4cad"
+    },
+    {
+      "path": "Assets/NeonQuarter/Editor/BuildAutomation.cs",
+      "bytes": 1478,
+      "sha256": "722018b514e79c62f26da1a075052e967c90f907a674a76c282b8de6a3ec95c1"
+    },
+    {
+      "path": "Assets/NeonQuarter/Editor/BuildAutomation.cs.meta",
+      "bytes": 243,
+      "sha256": "085918e26f72c69df332a1ba519b05b223370baaa98bbe6d67b1ffa87d7d9fdd"
+    },
+    {
+      "path": "Assets/NeonQuarter/Editor/NeonQuarter.Editor.asmdef",
+      "bytes": 281,
+      "sha256": "a2a1e52dc6cc3b1b4c29cea5445149c4bd85ab31c32527ca857fb91ec0861fdb"
+    },
+    {
+      "path": "Assets/NeonQuarter/Editor/NeonQuarter.Editor.asmdef.meta",
+      "bytes": 60,
+      "sha256": "cb92174a747f2fad7e04343ac72d59bf81f58f6a4b651ac8731f828f9c7bdd44"
+    },
+    {
+      "path": "Assets/NeonQuarter/Editor/ProjectSetup.cs",
+      "bytes": 6726,
+      "sha256": "14565982c92c824ae2c738659fb82e7f639e3f02e8d63dc5a3b2eb13c55001b1"
+    },
+    {
+      "path": "Assets/NeonQuarter/Editor/ProjectSetup.cs.meta",
+      "bytes": 243,
+      "sha256": "d8e9555475fe4e1899e0981182b57fcaef9f8b36bf973ec2dba768fa0908b0a1"
+    },
+    {
+      "path": "Assets/NeonQuarter/Editor.meta",
+      "bytes": 172,
+      "sha256": "395632d4fa08f4bfc53942c88b34b069e131926800fc64222c34bfdbd9f2e184"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/city.png",
+      "bytes": 2616,
+      "sha256": "b8a63ffcab7478701e2b015c1ea467a0839a2075ca1871ffc71558186531a702"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/city.png.meta",
+      "bytes": 60,
+      "sha256": "134f8c3ea0ac9bfbd89b446c35cc8eb100cb9963687618b5a721fbdb5c94718d"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/coupe.png",
+      "bytes": 637,
+      "sha256": "9a201cbe04a17f6ed90d862073c42ef9dd2f129c86b5289142e6f8bdc2f4717f"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/coupe.png.meta",
+      "bytes": 60,
+      "sha256": "99f9661f74c7ecd00e78d65238b09e5a336eda777a8ec29565f0063c76ea710c"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/finish.png",
+      "bytes": 159,
+      "sha256": "6de5dbd2ec760968f96434306c97cb3c08edd7278eb9b93164a5e916f1b8a1c6"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/finish.png.meta",
+      "bytes": 60,
+      "sha256": "c1b2389bc0978ad065c2bbd5da1fe51f0e8a8c8773b37d884379b9ef94ff32ae"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/hatch.png",
+      "bytes": 621,
+      "sha256": "1867bb0b71a8ef03d4eb79b9157e86b8904536d4099559e70d0bb0f629bffe9f"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/hatch.png.meta",
+      "bytes": 60,
+      "sha256": "1862cbb97ed5b6891825fb9f10e3655cb9255fe237903807fe7cf94c78f73e7a"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/muscle.png",
+      "bytes": 603,
+      "sha256": "0872f4a7d3262d5d0b422838a48a454012e46718b4bcc75530889b469c52793f"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/muscle.png.meta",
+      "bytes": 60,
+      "sha256": "e4d9d0d939f5a6809a902125e5f593400c21a5977dd70245ef05567024ce3351"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/road.png",
+      "bytes": 1993,
+      "sha256": "e7ff01b411300b2a687b3d0e0b8d005212bc8d73c9b666f457a862fb9a465e0b"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/road.png.meta",
+      "bytes": 60,
+      "sha256": "69d7c8d3eb4ef77b5edb991bd9bb21c2cab5bcb490707a2e29cf413b51e0c304"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/wheel.png",
+      "bytes": 238,
+      "sha256": "5a9bd10fc799d382088033f5d4edb4da31eab0078f21178f5cd2ae4baa2e0832"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/wheel.png.meta",
+      "bytes": 60,
+      "sha256": "e16a897c59d0738734652361943feed6b45848796689093a1465a76d9e24a8cd"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/white.png",
+      "bytes": 78,
+      "sha256": "168b8b2e81aec05759d67532d962380f5df5006429479777dea01a0b7296e4bf"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art/white.png.meta",
+      "bytes": 60,
+      "sha256": "6191e809784e67c0931550299474288a2724eeb4270a71e4d65c6b066f4aac56"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Art.meta",
+      "bytes": 172,
+      "sha256": "e199176f6aa05e7cc107fc79ba81ce1bb1066da8f80be3c08c80f9b8483998dd"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Audio/engine.wav",
+      "bytes": 44144,
+      "sha256": "c3aeddb36853bc69dc2227d1bc55982acbbc79f79f303ce5e99d4e1e315f3ce7"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Audio/engine.wav.meta",
+      "bytes": 60,
+      "sha256": "9cf566827d4a4e96f8958067d91d00fd70d17518baa868d6ad5f510c6e33fd0a"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Audio/finish.wav",
+      "bytes": 35324,
+      "sha256": "d8713f34946f1ac78d8df38309ddfbb9c844e1b45c044d80fa8300f9df990208"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Audio/finish.wav.meta",
+      "bytes": 60,
+      "sha256": "ed1b4da409d64d8fa91f00a556b4bf4478d188930c1bddcae8dab5f1983f909a"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Audio/shift.wav",
+      "bytes": 5776,
+      "sha256": "5a5c60181d89ac5c2c43fa281061e7622f8922b76ebdca130250821908e8c5ff"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Audio/shift.wav.meta",
+      "bytes": 60,
+      "sha256": "f0c4460d97a29d7ceb49654e317aebdd0367923d6017d6f019244a8d92b5460e"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/Audio.meta",
+      "bytes": 172,
+      "sha256": "477818281934c0c49450c4a448ac2f3ee430b1c23fd5ee6ab28a8871c793a236"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/DragControls.inputactions",
+      "bytes": 7213,
+      "sha256": "7d8a716d26321d4ab6ae7b22fcb2f4e76cfd71a0a7feea6fc690c0dcfdf3c867"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources/DragControls.inputactions.meta",
+      "bytes": 60,
+      "sha256": "bc2a1ffd4c11284e6c1823bf91e2b8ba6b90110d7241f311de2e4ab01366e712"
+    },
+    {
+      "path": "Assets/NeonQuarter/Resources.meta",
+      "bytes": 172,
+      "sha256": "3e7f0529a95f78e7cd8f8e4291c84d88d83a3137729386a4fff849bbc060d41c"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scenes/DragStrip.unity",
+      "bytes": 1201,
+      "sha256": "f30391a364f4b9295fcfd9ee80aaa695ae9bf1cd38b8f28bc849ec0c2054e0e7"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scenes/DragStrip.unity.meta",
+      "bytes": 155,
+      "sha256": "c2ed465cc971986618fe68f52b85600a560434a9b335b6b647a237694e0a85e4"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scenes.meta",
+      "bytes": 116,
+      "sha256": "aaa56c2ec083cdbc70ab8b4a92059a641f227e3e01abae9a597f86d1ecd38a2a"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/AnalogPedal.cs",
+      "bytes": 1471,
+      "sha256": "cc8c00032bc8c77d260d516f481a42f32eeea3f5904e6302cbeae3d8882a8899"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/AnalogPedal.cs.meta",
+      "bytes": 60,
+      "sha256": "cde6187ef0abf8df3bb95ec6db405c605396d98e984385a9a11dcb653a971551"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/CarPhysicsController.cs",
+      "bytes": 1216,
+      "sha256": "07284ae7de63172d0b904712afcc3eb223e602c815b5906405efb849ecab05a6"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/CarPhysicsController.cs.meta",
+      "bytes": 243,
+      "sha256": "fab3a357d66fa9dea3b8d834cf1167a9dd89b1fa3daa36d6a2ca45b814167bac"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/DragSimulation.cs",
+      "bytes": 4289,
+      "sha256": "599478120374b19e454ef0b0a0c183216cb55b44ea6b7256f7675c58cfc497e0"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/DragSimulation.cs.meta",
+      "bytes": 243,
+      "sha256": "91ffa632564214fa373959011e7c4609c7f5cc39f497923c48b8156925359e9a"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/GameBootstrap.cs",
+      "bytes": 4079,
+      "sha256": "bcfceea94f37a882640ce60e2f7dccd574db48d61cbc70c876ffd9fe043e3d4f"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/GameBootstrap.cs.meta",
+      "bytes": 243,
+      "sha256": "ac8569c4196f2301bf248109568b7a2339e1813fee15442d254fba528f84f0de"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/GameHud.cs",
+      "bytes": 11845,
+      "sha256": "c7561008d470e85c443d855f9225d0469256403887d9a2ccb64764cdb7f4d102"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/GameHud.cs.meta",
+      "bytes": 243,
+      "sha256": "826cecc6b4768092567a3ddcb7145ca27122de682ab587c8c4e5c015950ca88f"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/GameInput.cs",
+      "bytes": 2264,
+      "sha256": "0a96c017d8d32d2c199e0d1e4fde2e29dd0d3a0438babf2939fd759085ae0fe0"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/GameInput.cs.meta",
+      "bytes": 243,
+      "sha256": "66d4968826f435f1011818ebe5c31b77338b0fb3b1f003aa555a56a9589bc29f"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/GarageManager.cs",
+      "bytes": 3282,
+      "sha256": "730986fc14ceb00dba7c273d13aeb0a84832897daa0078e7a286e2a271d473f4"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/GarageManager.cs.meta",
+      "bytes": 243,
+      "sha256": "0bfe85ed4ea8e2ea927fb0c5f32d932d338e88a6d22a094e1949395432cf9c41"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/GearShiftSystem.cs",
+      "bytes": 1394,
+      "sha256": "735ece4cf670259ee1d15a0d0047e1630f8b9156eecd585e29905077b7c87020"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/GearShiftSystem.cs.meta",
+      "bytes": 243,
+      "sha256": "2b1cc45a5ca65462904db1f9252cf2cf82cfb0874e1514dd824aa2d90d8029c4"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/NeonQuarter.Runtime.asmdef",
+      "bytes": 314,
+      "sha256": "6ee787ff3ec2c092289a30511079191166d0b70c8b413c2c8292e1ee2b7545ab"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/NeonQuarter.Runtime.asmdef.meta",
+      "bytes": 60,
+      "sha256": "806ebb8b27add8376c2b76e989e8813accefd63914db8eda00c743926d39b881"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/PixelWorld.cs",
+      "bytes": 3922,
+      "sha256": "55ed78f28f5f9542d4635a7c953d8836a780837d02e759dcc8d81e48ca60fb01"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/PixelWorld.cs.meta",
+      "bytes": 243,
+      "sha256": "f70b626ec6219a02d173a3d2b4b185dbbd84d2f978427a1e0506c9043fb9d2ce"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/ProgressData.cs",
+      "bytes": 1521,
+      "sha256": "545731f6b47bc0d9bfe63abce781b38c213eef4b7cb4deebab95e14c264ccb39"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/ProgressData.cs.meta",
+      "bytes": 243,
+      "sha256": "2461cb1922abbe9d2ec8b36d5ecc347f1d017b9799481addda870f962b2040b2"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/RaceAudio.cs",
+      "bytes": 1626,
+      "sha256": "de844b77ab1f0ad5f74a63563b043e8645b4043bad58d60f3ff97a5d708be7ce"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/RaceAudio.cs.meta",
+      "bytes": 243,
+      "sha256": "9dc8346e2e79a55cd77870451f2e9c78399364de687a32519a4ce86ad1591a20"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/RaceDirector.cs",
+      "bytes": 4465,
+      "sha256": "ca2f4d84929216b706c2f8c4dd4376cb3b4833446bb606f9e68a7de1d70fa98d"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/RaceDirector.cs.meta",
+      "bytes": 243,
+      "sha256": "5b13f0d1f1f5e5b354f06788c0c4c481b084db7806f05e6646ae905d7e37785a"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/SafeArea.cs",
+      "bytes": 733,
+      "sha256": "08b0d4ed1d98ca3f5d2ceb4c4a6e8e7b316f044ad6e5db0522be40d3512286e6"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/SafeArea.cs.meta",
+      "bytes": 243,
+      "sha256": "7036274ba759cfc791e2a759f9e62df4fe478a7c8b45d38ac66b1c1f4aa3f578"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/SaveSystem.cs",
+      "bytes": 3930,
+      "sha256": "659c1079d1c57cd5279d36b9a2a7e7196aa55067c2ebda5af0035aee5ac9d526"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/SaveSystem.cs.meta",
+      "bytes": 243,
+      "sha256": "c1b719dcd0ec9e7123424f00a614f202bd0fa4fa9e5ae07282dda75dcfebd966"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/VehicleSpec.cs",
+      "bytes": 1700,
+      "sha256": "ff86d771cc7334949d1cf3d79d5e6b03907eb4fbf9a3461bd247cb520f1a383a"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts/VehicleSpec.cs.meta",
+      "bytes": 243,
+      "sha256": "6d4b851d11b7d11ff51045443a1ab7fadfae5f066777a1a0abb0a632cde7f72d"
+    },
+    {
+      "path": "Assets/NeonQuarter/Scripts.meta",
+      "bytes": 172,
+      "sha256": "aa61e4670ad0c57bf5d0ac19801068538bc4ae3e807f58a01749cb2e1ddd9f07"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/EditMode/DrivetrainTests.cs",
+      "bytes": 3756,
+      "sha256": "f7b69e15dc4c2786ba6b26b65d66057a756603724c3162af5b470751f55636cf"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/EditMode/DrivetrainTests.cs.meta",
+      "bytes": 243,
+      "sha256": "b9699d509b785a5c53840e4d2bd1d65fb6e93d4d0f8212366fac585f1611fc33"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/EditMode/NeonQuarter.EditMode.asmdef",
+      "bytes": 362,
+      "sha256": "fc02ee02f9f77939086c105f4403ac6eb59a2466242130184961d1786051835c"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/EditMode/NeonQuarter.EditMode.asmdef.meta",
+      "bytes": 60,
+      "sha256": "dd57ae3912d22a92adba82022ed4e5842106c7368ad696866abe3c9bb2b7e902"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/EditMode/SaveTests.cs",
+      "bytes": 2510,
+      "sha256": "585c6223f6b4a6565a5f1a8db242bfbdbc73c4b3c4beafb95e58ab8fa30bded3"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/EditMode/SaveTests.cs.meta",
+      "bytes": 243,
+      "sha256": "2ac028c311d1c32a96e0b31906d29e2b9b078c8fc0b28c13c5024220cdf58b3a"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/EditMode.meta",
+      "bytes": 172,
+      "sha256": "1b86c446d19514296eb694d0f9cb0aea11094cc9a3d74976b9c81decc3d839a2"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/PlayMode/BootTests.cs",
+      "bytes": 1571,
+      "sha256": "6419a77e268aabd6105b0d38385cadd5cfe8ab16003e3e59ed1b7c48a6047189"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/PlayMode/BootTests.cs.meta",
+      "bytes": 60,
+      "sha256": "2d093877fe8f4b1c6d60ed871e931be1e6cfb523afe4c3c502d061eb1871f93a"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/PlayMode/NeonQuarter.PlayMode.asmdef",
+      "bytes": 315,
+      "sha256": "fdc076fa77d8f5a0f55db2e477f335bc0db32f75d7fcd43e59fc5eedc0001616"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/PlayMode/NeonQuarter.PlayMode.asmdef.meta",
+      "bytes": 60,
+      "sha256": "15a5b1da66005cd745485ca14e0c1fca3ac3bc11eaa395506e8a6228f471636e"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests/PlayMode.meta",
+      "bytes": 116,
+      "sha256": "96e1a2e4e85e0b662ae5b8c4f92983583586c72d4a496d400645d17b91b83453"
+    },
+    {
+      "path": "Assets/NeonQuarter/Tests.meta",
+      "bytes": 172,
+      "sha256": "d64c4663feee04d2ea130ba3344bb23cb3a78b0533965b9d01a120050cde6f72"
+    },
+    {
+      "path": "Assets/NeonQuarter/link.xml",
+      "bytes": 190,
+      "sha256": "958cf9a749cae8348f55ebc0dbf1bc5539a0f30cbe015dca9850d543956d78e8"
+    },
+    {
+      "path": "Assets/NeonQuarter/link.xml.meta",
+      "bytes": 60,
+      "sha256": "78b3f3f7a13dc2d7cb7a2f815464d8fbb72143974a907df316de854b54becc74"
+    },
+    {
+      "path": "Assets/NeonQuarter.meta",
+      "bytes": 172,
+      "sha256": "b5703a1e9f9e5ce39f06cc16de6ce7da6a9a1c31d6c30f25a2bff8a173f9d39f"
+    },
+    {
+      "path": "Docs/AI/UnityProjectContext.md",
+      "bytes": 816,
+      "sha256": "3e3b3c905d7073a7fbb460b8a7566f1a5f38b87ba39cbc4eeb54937a9451ca53"
+    },
+    {
+      "path": "Docs/ARCHITECTURE.md",
+      "bytes": 2054,
+      "sha256": "f6c389450bc302e9a534cb4a24a2ee9e1a670709cd797a7c3ed409b12a81c784"
+    },
+    {
+      "path": "Docs/RELEASE_GATES.md",
+      "bytes": 1226,
+      "sha256": "d8a9502cd6acedf3b42f9e495e7dd968cefdbca847d9675b0799db47f85bdbae"
+    },
+    {
+      "path": "Docs/VALIDATION.md",
+      "bytes": 2994,
+      "sha256": "e8ebc911f7a56a095f7cdf75807c34d6c8a84933d1c024ad473575bf2c1e133a"
+    },
+    {
+      "path": "Docs/static-validation.json",
+      "bytes": 352,
+      "sha256": "e11db7fc1c257572d8a9df9e039ac29aea13211829148bd39a8188f51b237c68"
+    },
+    {
+      "path": "LICENSE.txt",
+      "bytes": 1226,
+      "sha256": "ebec0e0cc6cac6263757cb8ce67d560fe459cbeee330ac462e63d923e5b09032"
+    },
+    {
+      "path": "Packages/manifest.json",
+      "bytes": 555,
+      "sha256": "0c65c30a7788ebbb8d974b486e63795b7c1b11cbcb04ef0b899759a03bba4d37"
+    },
+    {
+      "path": "ProjectSettings/EditorBuildSettings.asset",
+      "bytes": 267,
+      "sha256": "17889f9e117e4b3bb174b2a53619a5cebc5dbf8c50ff4b9f991694e23ce971fc"
+    },
+    {
+      "path": "ProjectSettings/EditorSettings.asset",
+      "bytes": 210,
+      "sha256": "e963d009be41684064c9127f34a39f60c24372c6c17679d7e0a8e6632b1a4756"
+    },
+    {
+      "path": "ProjectSettings/ProjectSettings.asset",
+      "bytes": 753,
+      "sha256": "19f439080c06162ffb5a5e74bd719227a23ddd0b2fabd86fa4237a2d651032d1"
+    },
+    {
+      "path": "ProjectSettings/ProjectVersion.txt",
+      "bytes": 29,
+      "sha256": "b894626e3ea2591a55c40cf6c015dd7ecda4c5006ae6b5574e09f20a96aae508"
+    },
+    {
+      "path": "ProjectSettings/TimeManager.asset",
+      "bytes": 195,
+      "sha256": "64446c122c1254d8b1c7ec8a01d78ddb9c20a9714f4377d508b7fddfecac7008"
+    },
+    {
+      "path": "README.md",
+      "bytes": 4467,
+      "sha256": "029bc0eb8bb807051defa8a63783bc0eea9fc8be31d23488dca0d035c6068323"
+    },
+    {
+      "path": "Tools/unity-ci.sh",
+      "bytes": 1321,
+      "sha256": "c50f97daa1fdd495e27fbf66015d9676320c5649f079adeaf5271435b1a39d02"
+    },
+    {
+      "path": "Tools/validate_source.py",
+      "bytes": 3911,
+      "sha256": "c5853e1f7166414a0c96d7bdc0b656698e3de913f62ae06bb141c2813d41a0c4"
+    }
+  ]
+}

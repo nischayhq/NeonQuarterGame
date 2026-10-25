@@ -1,0 +1,16 @@
+NEON QUARTER — PHASE 3B / NIGHT CUP
+Target: your existing Unity 6.6 (6000.6.7f1) project.
+
+Stop Play Mode; import NeonQuarter-Phase3B.unitypackage; wait for compilation; Play.
+Includes all earlier updates AND the Phase 3A Image/Text startup hotfix.
+On the strip, tap EVENT: QUICK RACE to select NIGHT CUP, then STAGE.
+Win to unlock NEXT ROUND in results. Three saved wins earn the championship.
+
+Free entry. Three 402m rounds. First/second wins: 1,000 CR each.
+Final win: 1,000 CR plus 2,000 CR bonus in one save transaction.
+A valid loss pays the normal 250 CR but eliminates you. False starts/timeouts pay zero.
+App exit/workshop return resets the cup bracket. Earned saved credits remain.
+After the cup ends, the results action returns to Quick Race. Select Night Cup again to restart.
+
+Schema remains 3. Packages and ProjectSettings are not replaced.
+Unity compilation/tests/runtime are NOT verified in this generation environment.

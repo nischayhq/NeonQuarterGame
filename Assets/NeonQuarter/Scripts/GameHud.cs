@@ -1,0 +1,179 @@
+using System;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.InputSystem.OnScreen;
+namespace NeonQuarter
+{
+    public sealed class GameHud : MonoBehaviour
+    {
+        private static readonly Color Ink=new Color(.07f,.09f,.12f,.97f);
+        private static readonly Color Gold=new Color(1,.76f,.34f);
+        private RaceDirector race;
+        private GarageManager garage;
+        private PixelWorld world;
+        private Font font;
+        private RectTransform root;
+        private Text speed,gear,rpm,status,telemetry,credits,garageStats,carTitle,audioLabel;
+        private readonly Text[] upgrades=new Text[3];
+        private Image revFill,nosFill,distanceFill,garageCar;
+        private GameObject garagePanel,controls,pausePanel,dashboard;
+        private Button start,garageButton,retry,eventButton;
+        private bool inGarage;
+        private GarageWorkbench workbench;
+        private float nextRefresh;
+        private Sprite[] carSprites;
+        public void Configure(RaceDirector r,GarageManager g,PixelWorld w)
+        {
+            race=r;garage=g;world=w;font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            carSprites=new[]{Resources.Load<Sprite>("Art/coupe"),Resources.Load<Sprite>("Art/muscle"),Resources.Load<Sprite>("Art/hatch")};
+            var canvas=gameObject.AddComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;
+            var scale=gameObject.AddComponent<CanvasScaler>();scale.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scale.referenceResolution=new Vector2(1280,720);scale.matchWidthOrHeight=.5f;
+            gameObject.AddComponent<GraphicRaycaster>();
+            root=Panel(transform,"Safe area",Color.clear,Vector2.zero,Vector2.one);root.gameObject.AddComponent<SafeArea>();
+            var top=Panel(root,"Header",Ink,new Vector2(0,.90f),Vector2.one);
+            Label(top,"NEON QUARTER",25,Gold,new Vector2(.025f,.18f),new Vector2(.28f,.85f));
+            Label(top,"MIDNIGHT MOTOR CLUB",12,Color.gray,new Vector2(.28f,.18f),new Vector2(.49f,.85f));
+            credits=Label(top,"",23,Gold,new Vector2(.56f,.15f),new Vector2(.76f,.85f));
+            garageButton=Button(top,"WORKSHOP",new Vector2(.77f,.15f),new Vector2(.93f,.85f),()=>ToggleGarage(!inGarage));
+            Button(top,"II",new Vector2(.945f,.15f),new Vector2(.99f,.85f),()=>{if(!inGarage)race.SetPaused(!race.Paused);});
+            var dash=Panel(root,"Dashboard",Ink,Vector2.zero,new Vector2(1,.27f));dashboard=dash.gameObject;
+            Label(dash,"MANUAL  /  6 SPEED",13,Gold,new Vector2(.34f,.84f),new Vector2(.66f,.99f));
+            speed=Label(dash,"000",58,Color.white,new Vector2(.38f,.23f),new Vector2(.53f,.81f));
+            Label(dash,"KM/H",13,Color.gray,new Vector2(.40f,.06f),new Vector2(.52f,.27f));
+            gear=Label(dash,"1",48,Gold,new Vector2(.54f,.23f),new Vector2(.62f,.81f));
+            rpm=Label(dash,"",14,Gold,new Vector2(.34f,.01f),new Vector2(.68f,.16f));
+            revFill=Bar(dash,"RPM",new Vector2(.36f,.79f),new Vector2(.64f,.83f),Gold);
+            nosFill=Bar(dash,"NOS reserve",new Vector2(.72f,.92f),new Vector2(.84f,.96f),new Color(.3f,.8f,1));
+            distanceFill=Bar(root,"Track progress",new Vector2(0,.895f),new Vector2(1,.90f),Gold);
+            status=Label(root,"",22,Color.white,new Vector2(.16f,.81f),new Vector2(.84f,.88f));
+            telemetry=Label(root,"",15,Color.white,new Vector2(.22f,.76f),new Vector2(.78f,.81f));
+            start=Button(root,"STAGE  /  402 M",new Vector2(.77f,.69f),new Vector2(.98f,.77f),()=>race.StartRace());
+            eventButton=Button(root,"EVENT: QUICK RACE",new Vector2(.77f,.59f),new Vector2(.98f,.67f),()=>race.ToggleEvent());
+            retry=Button(root,"RACE AGAIN",new Vector2(.77f,.69f),new Vector2(.98f,.77f),()=>{race.ResetRace();world.RefreshGarage();});
+            controls=Panel(dash,"Touch pedals",Color.clear,Vector2.zero,Vector2.one).gameObject;
+            Pedal(controls.transform,"CLUTCH",new Vector2(.02f,.13f),new Vector2(.13f,.86f),"<Gamepad>/leftTrigger");
+            Pedal(controls.transform,"BRAKE",new Vector2(.15f,.13f),new Vector2(.24f,.86f),"<Gamepad>/leftShoulder");
+            Pedal(controls.transform,"-",new Vector2(.26f,.13f),new Vector2(.33f,.86f),"<Gamepad>/buttonWest");
+            Pedal(controls.transform,"+",new Vector2(.64f,.13f),new Vector2(.71f,.86f),"<Gamepad>/buttonNorth");
+            Pedal(controls.transform,"NOS",new Vector2(.73f,.13f),new Vector2(.83f,.86f),"<Gamepad>/buttonSouth");
+            Pedal(controls.transform,"GAS",new Vector2(.86f,.13f),new Vector2(.98f,.86f),"<Gamepad>/rightTrigger");
+            BuildGarage();
+            workbench=gameObject.AddComponent<GarageWorkbench>();workbench.Configure(root,garage,()=>{ApplyCar();RefreshGarage();});
+            pausePanel=Panel(root,"Pause",Ink,new Vector2(.3f,.38f),new Vector2(.7f,.68f)).gameObject;
+            Label(pausePanel.transform,"RACE PAUSED",28,Gold,new Vector2(.1f,.55f),new Vector2(.9f,.9f));
+            Button(pausePanel.transform,"RESUME",new Vector2(.2f,.12f),new Vector2(.8f,.45f),()=>race.SetPaused(false));
+            gameObject.AddComponent<RaceOverlay>().Configure(root,race,()=>inGarage,()=>{race.NextRace();world.RefreshGarage();},()=>ToggleGarage(true));
+            pausePanel.SetActive(false);garage.Changed+=RefreshGarage;RefreshGarage();ToggleGarage(true);
+        }
+        private void BuildGarage()
+        {
+            garagePanel=Panel(root,"Workshop",Ink,Vector2.zero,new Vector2(1,.895f)).gameObject;
+            Art(garagePanel.transform,"Workshop art","workshop",new Vector2(0,.20f),Vector2.one,false);
+            var info=Panel(garagePanel.transform,"Vehicle information",new Color(.045f,.065f,.09f,.9f),new Vector2(.02f,.42f),new Vector2(.27f,.94f));
+            Label(info,"YOUR GARAGE  /  01",14,Gold,new Vector2(.07f,.83f),new Vector2(.93f,.96f));
+            carTitle=Label(info,"",26,Color.white,new Vector2(.06f,.66f),new Vector2(.94f,.85f));
+            garageStats=Label(info,"",17,new Color(.75f,.81f,.83f),new Vector2(.07f,.25f),new Vector2(.93f,.65f));
+            Button(info,"PARTS / SHOP / TUNE",new Vector2(.05f,.03f),new Vector2(.95f,.20f),()=>workbench.Open(0));
+            garageCar=Art(garagePanel.transform,"Selected car","coupe",new Vector2(.31f,.30f),new Vector2(.94f,.67f),true);
+            Button(garagePanel.transform,"< CAR",new Vector2(.31f,.23f),new Vector2(.42f,.30f),()=>{garage.CycleCar();ApplyCar();});
+            Button(garagePanel.transform,"PAINT >",new Vector2(.44f,.23f),new Vector2(.56f,.30f),()=>garage.CyclePaint());
+            Button(garagePanel.transform,"TO THE STRIP >",new Vector2(.74f,.23f),new Vector2(.97f,.32f),()=>ToggleGarage(false));
+            var footer=Panel(garagePanel.transform,"Parts counter",Ink,Vector2.zero,new Vector2(1,.20f));
+            for(int i=0;i<3;i++)
+            {
+                var part=(UpgradePart)i;float x=.02f+i*.23f;
+                var b=Button(footer,"",new Vector2(x,.13f),new Vector2(x+.21f,.87f),()=>{garage.Buy(part);RefreshGarage();});
+                upgrades[i]=b.GetComponentInChildren<Text>();
+            }
+            audioLabel=Button(footer,"MUSIC / SFX",new Vector2(.72f,.52f),new Vector2(.98f,.87f),()=>garage.SetAudio(garage.Snapshot.Volume>0)).GetComponentInChildren<Text>();
+            Button(footer,"HAPTICS",new Vector2(.72f,.13f),new Vector2(.98f,.46f),()=>garage.SetHaptics(!garage.Snapshot.Haptics));
+        }
+        private Image Art(Transform parent,string name,string resource,Vector2 min,Vector2 max,bool preserve)
+        {
+            var rt=Panel(parent,name,Color.clear,min,max);var image=rt.gameObject.AddComponent<Image>();
+            image.sprite=Resources.Load<Sprite>("Art/"+resource);image.preserveAspect=preserve;image.raycastTarget=false;return image;
+        }
+        private void ApplyCar(){race.ResetRace();if(inGarage)race.SetPaused(true);world.RefreshGarage();}
+        private void ToggleGarage(bool value)
+        {
+            if(value && race.State!=RaceState.Ready && race.State!=RaceState.Finished)return;
+            if(workbench!=null)workbench.Close();
+            inGarage=value;garagePanel.SetActive(value);dashboard.SetActive(!value);world.gameObject.SetActive(!value);
+            race.SetPaused(value);if(!value)ApplyCar();
+            garageButton.GetComponentInChildren<Text>().text=value?"RACE >":"WORKSHOP";
+        }
+        private void RefreshGarage()
+        {
+            if(credits==null)return;
+            var d=garage.Snapshot;credits.text=d.Credits.ToString("N0")+" CR";
+            var spec=garage.BuildSpec();carTitle.text=new[]{"KITE GT","IRON V8","SPARROW RS"}[d.CarIndex];
+            garageStats.text=$"{spec.PeakTorqueNm:0} NM TORQUE\n\n{spec.MassKg:0} KG  /  RWD\n\nBEST  {(d.BestSeconds>0?d.BestSeconds.ToString("0.000")+"s":"--")}\n\n{d.Wins} WINS  /  {d.Races} RUNS\nHAPTICS {(d.Haptics?"ON":"OFF")}";
+            garageCar.sprite=world.SelectedSprite();garageCar.color=Color.white;
+            audioLabel.text=d.Volume>0?"MUSIC / SFX  ON":"MUSIC / SFX  OFF";
+            for(int i=0;i<3;i++)
+            {
+                var part=(UpgradePart)i;int level=garage.Level(part);
+                upgrades[i].text=part.ToString().ToUpperInvariant()+$"   {level}/5\n"+(level==5?"FULLY UPGRADED":garage.Cost(part)+" CR  /  UPGRADE");
+            }
+            world.RefreshGarage();
+        }
+        private void Update()
+        {
+            if(race==null)return;
+            if(inGarage && !race.Paused)race.SetPaused(true);
+            pausePanel.SetActive(race.Paused&&!inGarage);
+            controls.SetActive(!race.Paused&&!inGarage&&race.State!=RaceState.Finished);
+            start.gameObject.SetActive(!inGarage&&!race.Paused&&race.State==RaceState.Ready);
+            retry.gameObject.SetActive(false);
+            eventButton.gameObject.SetActive(!inGarage&&!race.Paused&&race.State==RaceState.Ready);
+            eventButton.GetComponentInChildren<Text>().text=race.InTournament?"EVENT: NIGHT CUP":"EVENT: QUICK RACE";
+            garageButton.interactable=race.State==RaceState.Ready||race.State==RaceState.Finished;
+            if(Time.unscaledTime<nextRefresh)return;nextRefresh=Time.unscaledTime+.05f;
+            var sim=race.Player.Simulation;speed.text=race.Player.SpeedKph.ToString("000");gear.text=race.Player.Transmission.Gear.ToString();
+            rpm.text=$"{sim.Rpm:0} RPM   /   NOS {sim.NosRemaining:0.0}s";
+            revFill.fillAmount=(float)(sim.Rpm/sim.Spec.RedlineRpm);
+            revFill.color=sim.Rpm>sim.Spec.RedlineRpm*.96?Color.red:Gold;
+            nosFill.fillAmount=(float)(sim.NosRemaining/sim.Spec.NosSeconds);
+            distanceFill.fillAmount=(float)(sim.DistanceM/RaceDirector.TrackMeters);
+            status.text=inGarage?"":race.State==RaceState.Countdown?Mathf.CeilToInt(Mathf.Max(0,race.Countdown)).ToString():race.State==RaceState.Racing?(race.Elapsed<.8?"GO!":sim.PerfectLaunch&&race.Elapsed<2?"PERFECT LAUNCH":"SHIFT WITH CLUTCH"):race.Result;
+            telemetry.text=inGarage?"":$"{race.Elapsed:0.000}s   /   {Mathf.Min(402.336f,(float)sim.DistanceM):0} M   /   RIVAL {race.Rival.Simulation.DistanceM-sim.DistanceM:+0.0;-0.0;0.0} M";
+            if(!inGarage && race.State==RaceState.Finished&&race.PlayerTime>0)telemetry.text=$"YOU {race.PlayerTime:0.000}s   /   RIVAL {race.RivalTime:0.000}s";
+            if(!string.IsNullOrEmpty(garage.LastError)){status.text="SAVE FAILED - FREE STORAGE AND RETRY";status.transform.SetAsLastSibling();}
+        }
+        private RectTransform Panel(Transform parent,string name,Color color,Vector2 min,Vector2 max)
+        {
+            var go=new GameObject(name,typeof(RectTransform));go.transform.SetParent(parent,false);
+            var rt=(RectTransform)go.transform;rt.anchorMin=min;rt.anchorMax=max;rt.offsetMin=rt.offsetMax=Vector2.zero;
+            if(color.a>0){var image=go.AddComponent<Image>();image.color=color;image.raycastTarget=false;}return rt;
+        }
+        private Text Label(Transform parent,string value,int size,Color color,Vector2 min,Vector2 max)
+        {
+            var rt=Panel(parent,value,Color.clear,min,max);var label=rt.gameObject.AddComponent<Text>();
+            label.font=font;label.text=value;label.fontSize=size;label.color=color;label.alignment=TextAnchor.MiddleCenter;
+            label.raycastTarget=false;label.resizeTextForBestFit=true;label.resizeTextMinSize=10;label.resizeTextMaxSize=size;return label;
+        }
+        private Button Button(Transform parent,string value,Vector2 min,Vector2 max,Action click)
+        {
+            var rt=Panel(parent,value,new Color(.16f,.20f,.24f),min,max);rt.GetComponent<Image>().raycastTarget=true;
+            var edge=rt.gameObject.AddComponent<Outline>();edge.effectColor=new Color(.36f,.4f,.42f);edge.effectDistance=new Vector2(1,-1);
+            var button=rt.gameObject.AddComponent<Button>();var colors=button.colors;colors.highlightedColor=new Color(1,.85f,.6f);colors.pressedColor=Gold;button.colors=colors;
+            var nav=button.navigation;nav.mode=Navigation.Mode.None;button.navigation=nav;
+            Label(rt,value,18,Color.white,new Vector2(.03f,.06f),new Vector2(.97f,.94f));
+            if(click!=null)button.onClick.AddListener(()=>click());return button;
+        }
+        private void Pedal(Transform parent,string value,Vector2 min,Vector2 max,string path)
+        {
+            var b=Button(parent,value,min,max,null);
+            if(value=="GAS")b.gameObject.AddComponent<AnalogPedal>().controlPath=path;
+            else b.gameObject.AddComponent<OnScreenButton>().controlPath=path;
+        }
+        private Image Bar(Transform parent,string name,Vector2 min,Vector2 max,Color color)
+        {
+            var rt=Panel(parent,name,new Color(.15f,.18f,.22f),min,max);
+            var fill=Panel(rt,"Fill",color,Vector2.zero,Vector2.one).GetComponent<Image>();
+            fill.sprite=Resources.Load<Sprite>("Art/white");fill.type=Image.Type.Filled;fill.fillMethod=Image.FillMethod.Horizontal;return fill;
+        }
+        private void OnDestroy(){if(garage!=null)garage.Changed-=RefreshGarage;}
+    }
+}

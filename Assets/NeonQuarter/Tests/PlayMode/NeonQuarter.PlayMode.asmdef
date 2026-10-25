@@ -1,0 +1,13 @@
+{
+  "name": "NeonQuarter.PlayMode",
+  "references": [
+    "NeonQuarter.Runtime",
+    "Unity.InputSystem",
+    "UnityEngine.TestRunner"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "Newtonsoft.Json.dll"
+  ]
+}

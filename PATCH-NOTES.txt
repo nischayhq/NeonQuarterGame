@@ -1,0 +1,17 @@
+NeonQuarter / Unity 6.6 compatibility patch — 25 October 2026
+
+Target: the existing project opened with Unity 6000.6.7f1 and its compatible URP 17.6 package.
+Copy the included Assets folder into the existing project root and replace the five matching files. Retain existing .meta files. Packages and ProjectSettings are not replaced.
+
+Fixes:
+- Use UnityEngine.Rendering.Universal.PixelPerfectCamera on Unity 6; retain the legacy using only for older Editors.
+- Add Unity.RenderPipelines.Universal.2D.Runtime to Runtime and Editor asmdefs. URP 17.6 places PixelPerfectCamera and Renderer2DData in that assembly.
+- Includes the earlier duplicate TestRunner-reference fix in the two test asmdefs.
+
+Evidence: reported CS0234 in GameBootstrap.cs line 7; original source had an unconditional legacy namespace import. Unity URP 17.6 API documentation confirms new namespace and assembly. JSON/reference checks, lexical checks and ZIP integrity are performed locally. Unity compilation, tests and gameplay are not executed here. This patch addresses these specific migration issues; it is not a claim that the full project is verified on Unity 6.6.
+
+API references:
+https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.6/api/UnityEngine.Rendering.Universal.PixelPerfectCamera.html
+https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.6/api/UnityEngine.Rendering.Universal.Renderer2DData.html
+
+Verification on your machine: let Unity recompile, remain in Safe Mode while red errors remain, and inspect the first current Console error. If no red errors remain, exit Safe Mode and finish import.
