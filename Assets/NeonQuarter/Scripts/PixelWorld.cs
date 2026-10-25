@@ -12,6 +12,7 @@ namespace NeonQuarter
         private Sprite[] cars;
         private CarArt art;
         private Transform finish;
+        private TrackPresentation trackPresentation;
         private readonly Transform[] markers = new Transform[12];
         private float halfWidth;
         public void Configure(RaceDirector director, GarageManager g, Material spriteMaterial)
@@ -30,6 +31,7 @@ namespace NeonQuarter
                 markers[i]=marker.transform;
             }
             finish=Make("Finish flag",Load("finish"),Vector3.zero,0).transform;
+            trackPresentation=new TrackPresentation(transform,material,Load("white"),Load("wheel"),body,rivalBody);
             RefreshGarage();
             gameObject.AddComponent<RaceEffects>().Configure(race,body.transform,material);
         }
@@ -50,6 +52,7 @@ namespace NeonQuarter
             if(body==null)return;
             body.sprite=SelectedSprite();body.color=Color.white;
             Width(body,7.8f);Width(rivalBody,7.5f);
+            trackPresentation?.SetCar(garage.Snapshot.CarIndex,garage.CurrentBuild.WheelStyle);
         }
         public Sprite SelectedSprite()
         {
@@ -70,9 +73,11 @@ namespace NeonQuarter
             float x=-halfWidth*.32f;
             body.transform.position=new Vector3(Snap(x),-1.8f,0);
             rivalBody.transform.position=new Vector3(Snap(x+(float)(race.Rival.Simulation.DistanceM-race.Player.Simulation.DistanceM)*.28f),-.35f,0);
+            trackPresentation.Render(halfWidth,race.Player.Simulation.DistanceM,race.Rival.Simulation.DistanceM,
+                race.Player.Simulation.Spec.WheelRadiusM,race.Rival.Simulation.Spec.WheelRadiusM);
             float span=halfWidth*2+8;
             for(int i=0;i<markers.Length;i++)
-                markers[i].position=new Vector3(Snap(Mathf.Repeat(i*span/markers.Length-distance*.42f,span)-span*.5f),-1.08f,0);
+                markers[i].position=new Vector3(Snap(Mathf.Repeat(i*span/markers.Length-distance*.28f,span)-span*.5f),-1.08f,0);
             finish.position=new Vector3(Snap(x+(float)(RaceDirector.TrackMeters-distance)*.28f),-.7f,0);
         }
     }
