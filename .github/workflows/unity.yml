@@ -1,22 +1,34 @@
 name: Unity validation
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unity-windows
+  cancel-in-progress: false
 jobs:
-  editmode:
-    runs-on: ubuntu-latest
+  tests:
+    name: Unity 6 Windows tests
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: powershell
     steps:
       - uses: actions/checkout@v4
-      - uses: game-ci/unity-test-runner@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 2022.3.62f1
-          testMode: EditMode
-          artifactsPath: Artifacts
-          githubToken: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/upload-artifact@v4
+          persist-credentials: false
+      - name: EditMode tests
+        run: '& .\Tools\unity-ci.ps1 -TestPlatform EditMode'
+      - name: PlayMode tests
+        if: success() || failure()
+        run: '& .\Tools\unity-ci.ps1 -TestPlatform PlayMode'
+      - name: Upload logs and NUnit results
         if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: unity-test-results
-          path: Artifacts
+          name: unity-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: Artifacts/Unity
+          if-no-files-found: warn
+          retention-days: 14
