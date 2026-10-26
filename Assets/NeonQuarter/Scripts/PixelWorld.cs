@@ -13,6 +13,7 @@ namespace NeonQuarter
         private CarArt art;
         private Transform finish;
         private TrackPresentation trackPresentation;
+        private TrackSkyline skyline;
         private readonly Transform[] markers = new Transform[12];
         private float halfWidth;
         public void Configure(RaceDirector director, GarageManager g, Material spriteMaterial)
@@ -20,6 +21,7 @@ namespace NeonQuarter
             race=director; garage=g; material=spriteMaterial;
             cars=new[]{Load("coupe"),Load("muscle"),Load("hatch")};art=new CarArt(cars);
             backdrop=Make("Sunset industrial strip",Load("sunset"),Vector3.zero,-20);
+            skyline=new TrackSkyline(transform,Load("white"),material);
             body=Make("Player car",cars[0],Vector3.zero,5);
             rivalBody=Make("Rival car",cars[1],Vector3.zero,3);
             rivalBody.sprite=art.Get(1,3,0,0);
@@ -70,6 +72,7 @@ namespace NeonQuarter
             backdrop.transform.position=new Vector3(0,1.1f,0);
             backdrop.transform.localScale=new Vector3(halfWidth*2/backdrop.sprite.bounds.size.x,8.3f/backdrop.sprite.bounds.size.y,1);
             float distance=(float)race.Player.Simulation.DistanceM;
+            skyline.Render(halfWidth,race.Player.Simulation.DistanceM);
             float x=-halfWidth*.32f;
             body.transform.position=new Vector3(Snap(x),-1.8f,0);
             rivalBody.transform.position=new Vector3(Snap(x+(float)(race.Rival.Simulation.DistanceM-race.Player.Simulation.DistanceM)*.28f),-.35f,0);
