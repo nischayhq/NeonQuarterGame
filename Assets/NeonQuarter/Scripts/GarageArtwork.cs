@@ -51,11 +51,17 @@ namespace NeonQuarter
             var image=go.GetComponent<Image>();image.sprite=parts[Mathf.Clamp(index,0,8)];
             image.preserveAspect=true;image.raycastTarget=false;return image;
         }
+        private static void Release(UnityEngine.Object owned)
+        {
+            if(owned==null)return;
+            if(Application.isPlaying)UnityEngine.Object.Destroy(owned);
+            else UnityEngine.Object.DestroyImmediate(owned);
+        }
         public void Dispose()
         {
-            foreach(var sprite in parts)if(sprite!=null)UnityEngine.Object.Destroy(sprite);
-            if(Lamp!=null){UnityEngine.Object.Destroy(Lamp.texture);UnityEngine.Object.Destroy(Lamp);Lamp=null;}
-            if(chrome!=null){UnityEngine.Object.Destroy(chrome.texture);UnityEngine.Object.Destroy(chrome);}
+            foreach(var sprite in parts)if(sprite!=null)Release(sprite);
+            if(Lamp!=null){Release(Lamp.texture);Release(Lamp);Lamp=null;}
+            if(chrome!=null){Release(chrome.texture);Release(chrome);}
         }
     }
 }
