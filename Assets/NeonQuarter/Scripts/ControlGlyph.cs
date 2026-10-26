@@ -4,6 +4,7 @@ using UnityEngine.UI;
 namespace NeonQuarter
 {
     /// <summary>Scalable pedal and shift silhouettes with no raycast interception.</summary>
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ControlGlyph : MaskableGraphic
     {
         private string symbol;

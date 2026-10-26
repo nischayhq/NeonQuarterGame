@@ -4,6 +4,7 @@ using UnityEngine.UI;
 namespace NeonQuarter
 {
     /// <summary>Vector tachometer, rebuilt only when its displayed RPM changes.</summary>
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class CockpitDial : MaskableGraphic
     {
         private float revs;

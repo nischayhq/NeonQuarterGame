@@ -199,6 +199,7 @@ namespace NeonQuarter
             var nav=b.navigation;nav.mode=Navigation.Mode.None;b.navigation=nav;Label(rt,name,.02f,.02f,.98f,.98f,18);return b;
         }
     }
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class DynoGraph : MaskableGraphic
     {
         private VehicleSpec spec;

@@ -55,5 +55,37 @@ namespace NeonQuarter.Tests
             yield return new WaitForSeconds(.06f);
             Assert.That(first.localRotation,Is.EqualTo(rotation));LogAssert.NoUnexpectedReceived();
         }
+        [UnityTest] public IEnumerator CustomControlsAndDynoProduceRenderedMeshes()
+        {
+            root.GetComponentInChildren<GameHud>().SendMessage("ToggleGarage",false);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var dial=root.GetComponentInChildren<CockpitDial>();
+            Assert.That(dial,Is.Not.Null);AssertRendered(dial);
+            var glyphs=root.GetComponentsInChildren<ControlGlyph>();
+            Assert.That(glyphs.Length,Is.EqualTo(5));
+            foreach(var glyph in glyphs)AssertRendered(glyph);
+            root.GetComponentInChildren<GameHud>().SendMessage("ToggleGarage",true);
+            root.GetComponentInChildren<GarageWorkbench>().Open(2);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var graph=root.GetComponentInChildren<DynoGraph>();
+            Assert.That(graph,Is.Not.Null);AssertRendered(graph);
+            LogAssert.NoUnexpectedReceived();
+        }
+        private static void AssertRendered(Graphic graphic)
+        {
+            var renderer=graphic.GetComponent<CanvasRenderer>();
+            Assert.That(renderer,Is.Not.Null,graphic.name+" requires a CanvasRenderer");
+            var mesh=new Mesh();
+            try
+            {
+                renderer.GetMesh(mesh);
+                Assert.That(mesh.vertexCount,Is.GreaterThan(0),graphic.name+" did not submit a UI mesh");
+                Assert.That(graphic.rectTransform.rect.width,Is.GreaterThan(0));
+                Assert.That(graphic.rectTransform.rect.height,Is.GreaterThan(0));
+            }
+            finally{Object.Destroy(mesh);}
+        }
     }
 }
