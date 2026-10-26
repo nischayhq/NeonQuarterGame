@@ -61,7 +61,7 @@ namespace NeonQuarter
             var d=garage.Snapshot;var build=garage.CurrentBuild;
             return art.Get(d.CarIndex,d.PaintIndex,build.WheelStyle,build.BodyKit);
         }
-        private void OnDestroy(){art?.Dispose();}
+        private void OnDestroy(){trackPresentation?.Dispose();art?.Dispose();}
         private static float Snap(float x) => Mathf.Round(x*32)/32;
         private void LateUpdate()
         {

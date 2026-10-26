@@ -2,7 +2,7 @@ using UnityEngine;
 namespace NeonQuarter
 {
     /// <summary>Bounded, presentation-only objects. Parent destruction owns cleanup.</summary>
-    internal sealed class TrackPresentation
+    internal sealed class TrackPresentation : System.IDisposable
     {
         private readonly Transform[] posts=new Transform[16];
         private readonly Transform edge;
@@ -10,6 +10,7 @@ namespace NeonQuarter
         private readonly Transform[] rims=new Transform[4];
         private readonly SpriteRenderer[] rimRenderers=new SpriteRenderer[4];
         private readonly SpriteRenderer player,rival;
+        private readonly System.Collections.Generic.Dictionary<int,Sprite> wheelCache=new System.Collections.Generic.Dictionary<int,Sprite>();
         public TrackPresentation(Transform parent,Material material,Sprite white,Sprite wheel,SpriteRenderer player,SpriteRenderer rival)
         {
             this.player=player;this.rival=rival;whiteSize=white.bounds.size;
@@ -32,13 +33,11 @@ namespace NeonQuarter
         }
         public void SetCar(int car,int wheelStyle)
         {
-            // Authored texture coordinates measured from the top-left; overlay only the inner rim.
-            PositionRims(player,0,car);
-            PositionRims(rival,2,1);
-            Color metal=wheelStyle==2?new Color(1f,.70f,.30f):Color.white;
-            rimRenderers[0].color=rimRenderers[1].color=metal;
+            // Use the complete authored tyre and rim, not a tiny generic centre overlay.
+            PositionRims(player,0,car,wheelStyle);
+            PositionRims(rival,2,1,0);
         }
-        private void PositionRims(SpriteRenderer body,int offset,int car)
+        private void PositionRims(SpriteRenderer body,int offset,int car,int style)
         {
             float height=car==1?44:car==2?41:43;
             float rear=car==1?50:51,front=car==1?145:car==2?139:140;
@@ -49,10 +48,45 @@ namespace NeonQuarter
                 float x=i==0?rear:front;
                 rims[offset+i].localPosition=new Vector3(bounds.min.x+bounds.size.x*x/192f,
                     bounds.min.y+bounds.size.y*(1-y/height),0);
-                var sprite=rimRenderers[offset+i].sprite;
-                float size=bounds.size.x*12f/192f;
+                var sprite=WheelSprite(car,i,style,(int)x,(int)y);
+                rimRenderers[offset+i].sprite=sprite;
+                rimRenderers[offset+i].color=Color.white;
+                float size=bounds.size.x*24f/192f;
                 rims[offset+i].localScale=new Vector3(size/sprite.bounds.size.x,size/sprite.bounds.size.y,1);
             }
+        }
+        private Sprite WheelSprite(int car,int axle,int style,int centerX,int topY)
+        {
+            int key=car*100+axle*10+style;
+            if(wheelCache.TryGetValue(key,out var cached))return cached;
+            string name=car==1?"muscle":car==2?"hatch":"coupe";
+            var source=Resources.Load<Sprite>("Art/"+name).texture;
+            const int size=24;
+            var pixels=new Color[size*size];
+            int centerY=source.height-topY;
+            Color metal=style==2?new Color(1,.70f,.30f):style==1?new Color(.95f,.97f,1):Color.white;
+            for(int y=0;y<size;y++)for(int x=0;x<size;x++)
+            {
+                float dx=x+.5f-size*.5f,dy=y+.5f-size*.5f;
+                int sx=centerX-size/2+x,sy=centerY-size/2+y;
+                if(dx*dx+dy*dy>size*size*.25f || sx<0 || sx>=source.width || sy<0 || sy>=source.height)continue;
+                Color c=source.GetPixel(sx,sy);
+                float high=Mathf.Max(c.r,Mathf.Max(c.g,c.b)),low=Mathf.Min(c.r,Mathf.Min(c.g,c.b));
+                if(style>0 && high-low<.13f && high>.34f)
+                { c.r*=metal.r;c.g*=metal.g;c.b*=metal.b; }
+                pixels[y*size+x]=c;
+            }
+            var texture=new Texture2D(size,size,TextureFormat.RGBA32,false)
+                {name="Animated wheel "+key,filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+            texture.SetPixels(pixels);texture.Apply(false,true);
+            var sprite=Sprite.Create(texture,new Rect(0,0,size,size),new Vector2(.5f,.5f),16);
+            wheelCache.Add(key,sprite);return sprite;
+        }
+        public void Dispose()
+        {
+            foreach(var sprite in wheelCache.Values)
+            { Object.Destroy(sprite.texture);Object.Destroy(sprite); }
+            wheelCache.Clear();
         }
         public void Render(float halfWidth,double playerDistance,double rivalDistance,double playerRadius,double rivalRadius)
         {
