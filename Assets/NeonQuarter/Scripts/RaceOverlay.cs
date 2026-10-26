@@ -19,22 +19,34 @@ namespace NeonQuarter
         private RaceDirector race;
         private Func<bool> garageOpen;
         private Font font;
+        private GarageArtwork artwork;
+        private Text playerElapsed,rivalElapsed;
         private RectTransform tree,results;
         private Text title,figures,receipt,nextLabel,drivingReview;
         private readonly Image[] lamps=new Image[5];
         private RaceState previous;
-        public void Configure(Transform parent,RaceDirector director,Func<bool> inGarage,Action again,Action garage)
+        public void Configure(Transform parent,RaceDirector director,Func<bool> inGarage,Action again,Action garage,GarageArtwork sharedArtwork)
         {
-            race=director;garageOpen=inGarage;font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            artwork=sharedArtwork;race=director;garageOpen=inGarage;font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             tree=Panel(parent,"Starting tree",.025f,.51f,.085f,.79f,new Color(.04f,.05f,.07f,.95f));
-            for(int i=0;i<5;i++)lamps[i]=Panel(tree,"Lamp "+i,.23f,.80f-i*.18f,.77f,.94f-i*.18f,Color.gray).GetComponent<Image>();
+            artwork.Style(tree.GetComponent<Image>());
+            for(int i=0;i<5;i++)
+            {
+                lamps[i]=Panel(tree,"Lamp "+i,.23f,.80f-i*.18f,.77f,.94f-i*.18f,Color.gray).GetComponent<Image>();
+                lamps[i].sprite=artwork.Lamp;lamps[i].preserveAspect=true;
+            }
             results=Panel(parent,"Race results",.22f,.33f,.78f,.80f,new Color(.04f,.06f,.08f,.98f));
-            results.GetComponent<Image>().raycastTarget=true;
-            title=Label(results,"",.04f,.77f,.96f,.97f,26);
-            figures=Label(results,"",.04f,.43f,.96f,.76f,20);
+            results.GetComponent<Image>().raycastTarget=true;artwork.Style(results.GetComponent<Image>());
+            Panel(results,"Result accent",.04f,.975f,.96f,.985f,new Color(1,.76f,.34f));
+            title=Label(results,"",.04f,.81f,.96f,.97f,26);title.color=new Color(1,.79f,.37f);
+            Label(results,"YOUR TIME",.04f,.71f,.49f,.80f,12).color=new Color(.38f,.86f,.73f);
+            Label(results,"RIVAL TIME",.51f,.71f,.96f,.80f,12).color=new Color(.63f,.72f,.78f);
+            playerElapsed=Label(results,"--",.04f,.51f,.49f,.72f,36);
+            rivalElapsed=Label(results,"--",.51f,.51f,.96f,.72f,30);
+            figures=Label(results,"",.04f,.43f,.96f,.52f,14);
             drivingReview=Label(results,"",.04f,.30f,.96f,.43f,14);
             drivingReview.gameObject.name="Driving review";
-            receipt=Label(results,"",.04f,.19f,.96f,.30f,17);
+            receipt=Label(results,"",.04f,.19f,.96f,.30f,17);receipt.color=new Color(.38f,.86f,.73f);
             nextLabel=Button(results,"RACE AGAIN",.04f,.035f,.48f,.17f,again);
             Button(results,"WORKSHOP",.52f,.035f,.96f,.17f,garage);
             tree.gameObject.SetActive(false);results.gameObject.SetActive(false);
@@ -57,7 +69,8 @@ namespace NeonQuarter
                 string player=race.PlayerTime>0?race.PlayerTime.ToString("0.000")+" s":"DNF";
                 string rival=race.RivalTime>0?race.RivalTime.ToString("0.000")+" s":"DNF";
                 string reaction=race.ReactionSeconds>=0?race.ReactionSeconds.ToString("0.000")+" s":"--";
-                figures.text=$"YOU  {player}       RIVAL  {rival}\n\nREACTION  {reaction}       FINISH  {race.TrapSpeedKph:0.0} KM/H\n\n"+(race.Player.Simulation.PerfectLaunch?"PERFECT LAUNCH":race.EventLabel);
+                playerElapsed.text=player;rivalElapsed.text=rival;
+                figures.text=$"REACTION  {reaction}     /     TRAP SPEED  {race.TrapSpeedKph:0.0} KM/H";
                 drivingReview.text=$"PERFECT UPSHIFTS  {race.PerfectShiftCount}/{race.UpshiftCount}   /   REJECTED SHIFTS  {race.RejectedShiftCount}\n"+race.DrivingTip;
                 receipt.text=race.ResultSaved?"SAVED  /  +"+race.RewardCredits.ToString("N0")+" CR":"SAVE FAILED / REWARD NOT CREDITED";
             }
@@ -79,8 +92,10 @@ namespace NeonQuarter
         private Text Button(Transform parent,string text,float x,float y,float xx,float yy,Action action)
         {
             var rt=Panel(parent,text,x,y,xx,yy,new Color(.19f,.25f,.29f));rt.GetComponent<Image>().raycastTarget=true;
+            artwork.Style(rt.GetComponent<Image>());
             var b=rt.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>action());
             var nav=b.navigation;nav.mode=Navigation.Mode.None;b.navigation=nav;return Label(rt,text,0,0,1,1,19);
         }
     }
 }
+

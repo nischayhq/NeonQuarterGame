@@ -24,7 +24,7 @@ namespace NeonQuarter
             skyline=new TrackSkyline(transform,Load("white"),material);
             body=Make("Player car",cars[0],Vector3.zero,5);
             rivalBody=Make("Rival car",cars[1],Vector3.zero,3);
-            rivalBody.sprite=art.Get(1,3,0,0);
+            rivalBody.sprite=art.Get(1,3,0,0,true);
             for(int i=0;i<markers.Length;i++)
             {
                 var marker=Make("Lane marker",Load("white"),Vector3.zero,-3);
@@ -33,7 +33,7 @@ namespace NeonQuarter
                 markers[i]=marker.transform;
             }
             finish=Make("Finish flag",Load("finish"),Vector3.zero,0).transform;
-            trackPresentation=new TrackPresentation(transform,material,Load("white"),Load("wheel"),body,rivalBody);
+            trackPresentation=new TrackPresentation(transform,material,Load("white"),body,rivalBody);
             RefreshGarage();
             gameObject.AddComponent<RaceEffects>().Configure(race,body.transform,material);
         }
@@ -52,7 +52,8 @@ namespace NeonQuarter
         public void RefreshGarage()
         {
             if(body==null)return;
-            body.sprite=SelectedSprite();body.color=Color.white;
+            var d=garage.Snapshot;var build=garage.CurrentBuild;
+            body.sprite=art.Get(d.CarIndex,d.PaintIndex,build.WheelStyle,build.BodyKit,true);body.color=Color.white;
             Width(body,7.8f);Width(rivalBody,7.5f);
             trackPresentation?.SetCar(garage.Snapshot.CarIndex,garage.CurrentBuild.WheelStyle);
         }
@@ -77,7 +78,7 @@ namespace NeonQuarter
             body.transform.position=new Vector3(Snap(x),-1.8f,0);
             rivalBody.transform.position=new Vector3(Snap(x+(float)(race.Rival.Simulation.DistanceM-race.Player.Simulation.DistanceM)*.28f),-.35f,0);
             trackPresentation.Render(halfWidth,race.Player.Simulation.DistanceM,race.Rival.Simulation.DistanceM,
-                race.Player.Simulation.Spec.WheelRadiusM,race.Rival.Simulation.Spec.WheelRadiusM);
+                race.Player.Simulation.Spec.WheelRadiusM,race.Rival.Simulation.Spec.WheelRadiusM,race.Paused);
             float span=halfWidth*2+8;
             for(int i=0;i<markers.Length;i++)
                 markers[i].position=new Vector3(Snap(Mathf.Repeat(i*span/markers.Length-distance*.28f,span)-span*.5f),-1.08f,0);
@@ -85,3 +86,4 @@ namespace NeonQuarter
         }
     }
 }
+

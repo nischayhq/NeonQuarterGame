@@ -11,6 +11,15 @@ namespace NeonQuarter.Editor
     /// <summary>Read-only configuration/runtime inspection; does not run tests or mutate saves.</summary>
     public static class ProjectDiagnostics
     {
+        private static T[] SceneObjects<T>(bool includeInactive) where T:UnityEngine.Object
+        {
+            var inactive=includeInactive?FindObjectsInactive.Include:FindObjectsInactive.Exclude;
+#if UNITY_6000_6_OR_NEWER
+            return UnityEngine.Object.FindObjectsByType<T>(inactive);
+#else
+            return UnityEngine.Object.FindObjectsByType<T>(inactive,FindObjectsSortMode.None);
+#endif
+        }
         [MenuItem("Neon Quarter/Validation/Export Current Report")]
         public static void Export()
         {
@@ -41,13 +50,13 @@ namespace NeonQuarter.Editor
             check("Startup scene enabled in build",enabled);
             if(EditorApplication.isPlaying)
             {
-                var directors=UnityEngine.Object.FindObjectsOfType<RaceDirector>();
+                var directors=SceneObjects<RaceDirector>(false);
                 check("Exactly one race director",directors.Length==1);
                 check("No startup error overlay",GameObject.Find("Startup error")==null);
-                check("Race HUD present",UnityEngine.Object.FindObjectOfType<GameHud>()!=null);
-                check("Race overlay present",UnityEngine.Object.FindObjectOfType<RaceOverlay>()!=null);
+                check("Race HUD present",UnityEngine.Object.FindAnyObjectByType<GameHud>()!=null);
+                check("Race overlay present",UnityEngine.Object.FindAnyObjectByType<RaceOverlay>()!=null);
                 if(directors.Length==1)check("Player and rival initialized",directors[0].Player!=null&&directors[0].Rival!=null&&directors[0].Player.Simulation!=null&&directors[0].Rival.Simulation!=null);
-                bool unique=true;foreach(var graphic in UnityEngine.Object.FindObjectsOfType<Graphic>(true))if(graphic.GetComponents<Graphic>().Length!=1)unique=false;
+                bool unique=true;foreach(var graphic in SceneObjects<Graphic>(true))if(graphic.GetComponents<Graphic>().Length!=1)unique=false;
                 check("One Graphic per UI GameObject",unique);
             }
             else report.AppendLine("NOT RUN: runtime composition/UI checks; export again in Play Mode.");
@@ -61,3 +70,4 @@ namespace NeonQuarter.Editor
         }
     }
 }
+

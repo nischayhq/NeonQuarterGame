@@ -1,0 +1,59 @@
+using System.Collections;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+
+namespace NeonQuarter.Tests
+{
+    public sealed class VisualPresentationTests
+    {
+        private GameObject root;
+        [UnitySetUp] public IEnumerator Setup()
+        {
+            root=new GameObject("Visual test root");root.AddComponent<GameBootstrap>();
+            yield return null;yield return null;
+        }
+        [UnityTearDown] public IEnumerator Cleanup(){Object.Destroy(root);yield return null;}
+
+        [UnityTest] public IEnumerator PartsCatalogHasNineVisibleNonBlockingArtworks()
+        {
+            var bench=root.GetComponentInChildren<GarageWorkbench>(true);
+            Assert.That(bench,Is.Not.Null);bench.Open(3);yield return null;
+            int count=0;
+            foreach(var image in root.GetComponentsInChildren<Image>())
+            {
+                if(!image.name.StartsWith("Part artwork")||image.GetComponentInParent<Button>()==null)continue;
+                Assert.That(image.sprite,Is.Not.Null);Assert.That(image.raycastTarget,Is.False);
+                Assert.That(image.preserveAspect,Is.True);count++;
+            }
+            // Nine catalog images plus the three garage shortcuts behind the modal.
+            Assert.That(count,Is.EqualTo(12));
+            foreach(var graphic in root.GetComponentsInChildren<Graphic>(true))
+                Assert.That(graphic.GetComponents<Graphic>().Length,Is.EqualTo(1),graphic.name);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [UnityTest] public IEnumerator WheelsHaveConcentricCircularLayersAndStayStillWhenPaused()
+        {
+            var hud=root.GetComponentInChildren<GameHud>();hud.SendMessage("ToggleGarage",false);
+            yield return null;
+            var world=root.GetComponentInChildren<PixelWorld>();int count=0;
+            foreach(var renderer in world.GetComponentsInChildren<SpriteRenderer>())
+            {
+                if(!renderer.name.StartsWith("Circular tyre"))continue;
+                string suffix=renderer.name.Substring("Circular tyre".Length);
+                var rim=renderer.transform.parent.Find("Animated rim"+suffix);
+                Assert.That(rim,Is.Not.Null);
+                Assert.That(rim.localPosition,Is.EqualTo(renderer.transform.localPosition));
+                Assert.That(renderer.bounds.size.x,Is.EqualTo(renderer.bounds.size.y).Within(.001f));
+                Assert.That(renderer.sprite.bounds.center.sqrMagnitude,Is.LessThan(.00001f));count++;
+            }
+            Assert.That(count,Is.EqualTo(4));
+            var director=root.GetComponent<RaceDirector>();director.SetPaused(true);
+            var first=world.transform.Find("Player car/Animated rim 0");var rotation=first.localRotation;
+            yield return new WaitForSeconds(.06f);
+            Assert.That(first.localRotation,Is.EqualTo(rotation));LogAssert.NoUnexpectedReceived();
+        }
+    }
+}

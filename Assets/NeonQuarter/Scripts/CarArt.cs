@@ -9,23 +9,22 @@ namespace NeonQuarter
         private readonly Dictionary<int,Sprite> variants=new Dictionary<int,Sprite>();
         private readonly Sprite[] originals;
         public CarArt(Sprite[] sprites){originals=sprites;}
-        public Sprite Get(int car,int paint,int wheels,int kit)
+        public Sprite Get(int car,int paint,int wheels,int kit,bool separateWheels=false)
         {
-            int key=car*1000+paint*100+wheels*10+kit;
+            int key=car*1000+paint*100+wheels*10+kit+(separateWheels?10000:0);
             if(variants.TryGetValue(key,out var cached))return cached;
             Sprite source=originals[car];Texture2D original=source.texture;
             if(!original.isReadable)throw new InvalidOperationException("Car textures must be readable. Wait for automatic artwork repair and restart Play Mode.");
             int width=original.width,height=original.height;Color32[] pixels=original.GetPixels32();Color tint=GarageManager.Palette[paint];
-            // Source-specific wheel centers; normalized coordinates use a bottom-left origin.
-            float rear=car==1?.23f:car==2?.24f:.23f,front=car==1?.80f:car==2?.76f:.77f;
             for(int y=0;y<height;y++)for(int x=0;x<width;x++)
             {
                 int i=y*width+x;Color c=pixels[i];
+                if(separateWheels && WheelArtwork.Contains(car,x,y,height)){pixels[i]=new Color32(0,0,0,0);continue;}
                 float u=(float)x/width,v=(float)y/height;
                 if(kit>0&&u>.32f&&u<.67f&&v>.08f&&v<.12f)
                 {pixels[i]=kit==1?new Color(.09f,.12f,.15f,1):new Color(.75f,.55f,.18f,1);continue;}
                 if(c.a<.5f)continue;
-                bool wheel=v<.43f&&(Mathf.Abs(u-rear)<.082f||Mathf.Abs(u-front)<.082f);
+                bool wheel=WheelArtwork.Contains(car,x,y,height);
                 bool glass=v>.53f&&v<.90f&&u>.24f&&u<.72f;
                 float high=Mathf.Max(c.r,Mathf.Max(c.g,c.b)),low=Mathf.Min(c.r,Mathf.Min(c.g,c.b));
                 bool neutral=high-low<.13f;
@@ -53,3 +52,4 @@ namespace NeonQuarter
         }
     }
 }
+
