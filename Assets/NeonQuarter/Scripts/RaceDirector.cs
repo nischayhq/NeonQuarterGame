@@ -14,6 +14,7 @@ namespace NeonQuarter
         public double RivalTime { get; private set; }
         public string Result { get; private set; } = "";
         public event Action Completed;
+        public event Action ControlsReset;
         public CarPhysicsController Player { get; private set; }
         public CarPhysicsController Rival { get; private set; }
         private GameInput input;
@@ -49,6 +50,7 @@ namespace NeonQuarter
         public void ResetRace(){cup=null;ResetGrid();}
         private void ResetGrid()
         {
+            ControlsReset?.Invoke();
             SetPaused(false); Player.Configure(garage.BuildSpec());
             var enemy = cup!=null?cup.RivalSpec():new VehicleSpec { PeakTorqueNm = 254, MassKg = 1200, TireGrip = 1.15 };
             Rival.Configure(enemy); State = RaceState.Ready; Countdown = 3; Elapsed = PlayerTime = RivalTime = 0;
@@ -56,7 +58,7 @@ namespace NeonQuarter
             Result = "BRAKE + GAS: BURNOUT. CLUTCH + GAS: READY TO STAGE."; paid = falseStart = false;
         }
         public void StartRace() { if (State == RaceState.Ready && !Paused) State = RaceState.Countdown; }
-        public void SetPaused(bool value) { Paused = value; }
+        public void SetPaused(bool value) { Paused = value; if(value)ControlsReset?.Invoke(); }
         private void OnApplicationPause(bool value) { if (value) SetPaused(true); }
         private void OnApplicationFocus(bool focus) { if (!focus) SetPaused(true); }
         private void Update()
@@ -108,7 +110,7 @@ namespace NeonQuarter
         private void Finish(string message, bool valid)
         {
             if (paid) return;
-            State = RaceState.Finished; paid = true; Result = message;
+            State = RaceState.Finished; ControlsReset?.Invoke(); paid = true; Result = message;
             bool won=valid && PlayerTime<=RivalTime;
             int bonus=cup==null?0:cup.BonusFor(won);
             int balanceBefore=garage.Snapshot.Credits;
