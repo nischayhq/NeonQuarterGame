@@ -20,7 +20,7 @@ namespace NeonQuarter
         private Func<bool> garageOpen;
         private Font font;
         private RectTransform tree,results;
-        private Text title,figures,receipt,nextLabel;
+        private Text title,figures,receipt,nextLabel,drivingReview;
         private readonly Image[] lamps=new Image[5];
         private RaceState previous;
         public void Configure(Transform parent,RaceDirector director,Func<bool> inGarage,Action again,Action garage)
@@ -31,7 +31,9 @@ namespace NeonQuarter
             results=Panel(parent,"Race results",.22f,.33f,.78f,.80f,new Color(.04f,.06f,.08f,.98f));
             results.GetComponent<Image>().raycastTarget=true;
             title=Label(results,"",.04f,.77f,.96f,.97f,26);
-            figures=Label(results,"",.04f,.29f,.96f,.76f,21);
+            figures=Label(results,"",.04f,.43f,.96f,.76f,20);
+            drivingReview=Label(results,"",.04f,.30f,.96f,.43f,14);
+            drivingReview.gameObject.name="Driving review";
             receipt=Label(results,"",.04f,.19f,.96f,.30f,17);
             nextLabel=Button(results,"RACE AGAIN",.04f,.035f,.48f,.17f,again);
             Button(results,"WORKSHOP",.52f,.035f,.96f,.17f,garage);
@@ -56,6 +58,7 @@ namespace NeonQuarter
                 string rival=race.RivalTime>0?race.RivalTime.ToString("0.000")+" s":"DNF";
                 string reaction=race.ReactionSeconds>=0?race.ReactionSeconds.ToString("0.000")+" s":"--";
                 figures.text=$"YOU  {player}       RIVAL  {rival}\n\nREACTION  {reaction}       FINISH  {race.TrapSpeedKph:0.0} KM/H\n\n"+(race.Player.Simulation.PerfectLaunch?"PERFECT LAUNCH":race.EventLabel);
+                drivingReview.text=$"PERFECT UPSHIFTS  {race.PerfectShiftCount}/{race.UpshiftCount}   /   REJECTED SHIFTS  {race.RejectedShiftCount}\n"+race.DrivingTip;
                 receipt.text=race.ResultSaved?"SAVED  /  +"+race.RewardCredits.ToString("N0")+" CR":"SAVE FAILED / REWARD NOT CREDITED";
             }
             results.gameObject.SetActive(show);previous=race.State;
