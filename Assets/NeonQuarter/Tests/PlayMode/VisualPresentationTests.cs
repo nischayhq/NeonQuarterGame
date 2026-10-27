@@ -113,6 +113,46 @@ namespace NeonQuarter.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
+        [UnityTest] public IEnumerator BrakeIsAnalogAndPauseAndRetryReleasePedals()
+        {
+            root.GetComponentInChildren<GameHud>().SendMessage("ToggleGarage",false);
+            yield return null;
+            Canvas.ForceUpdateCanvases();
+            var pedals=root.GetComponentsInChildren<AnalogPedal>();
+            Assert.That(pedals.Length,Is.EqualTo(3));
+            var brake=System.Array.Find(pedals,p=>p.name=="BRAKE");
+            Assert.That(brake,Is.Not.Null);
+            var events=UnityEngine.EventSystems.EventSystem.current;
+            var rect=(RectTransform)brake.transform;
+            var center=RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.center));
+            var data=new UnityEngine.EventSystems.PointerEventData(events){pointerId=11,position=center};
+            brake.OnPointerDown(data);
+            yield return null;
+            var input=root.GetComponent<GameInput>();
+            Assert.That(input.Brake,Is.GreaterThan(.9f));
+            data.position=RectTransformUtility.WorldToScreenPoint(null,
+                rect.TransformPoint(rect.rect.center-Vector2.up*rect.rect.height*.5f));
+            brake.OnDrag(data);
+            yield return null;
+            Assert.That(input.Brake,Is.GreaterThan(.1f).And.LessThan(.9f));
+            brake.OnPointerUp(new UnityEngine.EventSystems.PointerEventData(events){pointerId=12});
+            Assert.That(brake.Value,Is.GreaterThan(0),"Another finger must not release this pedal");
+            var director=root.GetComponent<RaceDirector>();
+            director.SetPaused(true);
+            Assert.That(brake.Value,Is.Zero);
+            yield return null;
+            Assert.That(input.Brake,Is.Zero);
+            director.SetPaused(false);
+            yield return null;
+            data.position=center;brake.OnPointerDown(data);
+            yield return null;
+            director.ResetRace();
+            Assert.That(brake.Value,Is.Zero);
+            yield return null;
+            Assert.That(input.Brake,Is.Zero);
+            LogAssert.NoUnexpectedReceived();
+        }
+
         private static void AssertRendered(Graphic graphic)
         {
             var renderer=graphic.GetComponent<CanvasRenderer>();
