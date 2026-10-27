@@ -5,6 +5,42 @@ namespace NeonQuarter.Tests
 {
     public sealed class DrivetrainTests
     {
+        [Test] public void ClutchAboveBitePointDoesNotMoveCar()
+        {
+            var sim=new DragSimulation(new VehicleSpec());
+            for(int i=0;i<100;i++)sim.Step(.01,1,0,.8,1,false,true);
+            Assert.That(sim.ClutchEngagement,Is.Zero);
+            Assert.That(sim.SpeedMps,Is.Zero);
+        }
+        [Test] public void PartialClutchTransfersLessLaunchForce()
+        {
+            var partial=new DragSimulation(new VehicleSpec());
+            var full=new DragSimulation(new VehicleSpec());
+            for(int i=0;i<200;i++)
+            {
+                partial.Step(.01,.45,0,1,1,false,false);
+                full.Step(.01,.45,0,1,1,false,false);
+            }
+            partial.Step(.01,.45,0,.5,1,false,true);
+            full.Step(.01,.45,0,0,1,false,true);
+            Assert.That(partial.SpeedMps,Is.GreaterThan(0).And.LessThan(full.SpeedMps));
+        }
+        [Test] public void IdleLaunchBogsAndResetClearsLoadState()
+        {
+            var sim=new DragSimulation(new VehicleSpec());
+            sim.Step(.01,1,0,0,1,false,true);
+            Assert.That(sim.Bogging,Is.True);
+            sim.Reset();
+            Assert.That(sim.Bogging,Is.False);
+            Assert.That(sim.ClutchEngagement,Is.Zero);
+        }
+        [Test] public void HighTorqueLaunchProducesWheelSlip()
+        {
+            var sim=new DragSimulation(new VehicleSpec{PeakTorqueNm=600});
+            for(int i=0;i<200;i++)sim.Step(.01,.7,0,1,1,false,false);
+            sim.Step(.01,1,0,0,1,false,true);
+            Assert.That(sim.WheelSlip,Is.GreaterThan(0));
+        }
         [Test] public void NoMovementBeforeGreen()
         {
             var sim=new DragSimulation(new VehicleSpec());
