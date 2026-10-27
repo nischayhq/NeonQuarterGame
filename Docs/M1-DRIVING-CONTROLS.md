@@ -1,6 +1,6 @@
 # M1 — Driving controls
 
-Status: Started; integration inspected, implementation pending.
+Status: First slice implemented; Unity compilation and tests pending.
 
 ## First slice: progressive brake and pedal lifecycle
 GameHud currently gives GAS and CLUTCH AnalogPedal, while BRAKE uses OnScreenButton. GameInput already reads Brake as float and DragControls defines Brake as a Value/Axis action. The touch binding currently uses leftShoulder, which must be verified for fractional values before adopting it for progressive touch input. Preserve physical keyboard/gamepad controls.
@@ -21,4 +21,4 @@ Extend the existing pedal implementation; do not add a second input manager. Ver
 - Existing 72 EditMode and 7 PlayMode baseline cases plus new relevant cases pass.
 - Phone multitouch and driving feel require actual device checks.
 
-No gameplay changes are claimed by this planning commit.
+Implemented: analog brake on leftStick/y (existing keyboard and shoulder bindings preserved); immediate HUD touch-control disable/reset on pause, finish and grid reset. Added PlayMode coverage for fractional brake reaching GameInput, foreign pointer release, pause and retry. Unity Editor unavailable in implementation environment; no new test passes claimed. Remaining: full multitouch/device verification, clutch/traction physics and subsequent slices.
