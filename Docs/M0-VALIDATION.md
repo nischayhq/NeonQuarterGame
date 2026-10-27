@@ -1,6 +1,16 @@
 # M0 — Combined build validation
 Date: 2026-10-27
-Status: BLOCKED on Unity execution and visual evidence; not release ready.
+Status: Automated validation passed in user-supplied Windows terminal output; merged baseline. Detailed visual/device coverage remains limited.
+
+## Validation update
+- User supplied EditMode: 72 passed, 0 failed, 0 skipped, exit 0.
+- User supplied PlayMode: 7 passed, 0 failed, 0 skipped, exit 0.
+- Exact local tested SHA was not included in pasted output; no claim of independently reproduced CI validation.
+- Blank-screen screenshot showed an Untitled scene. User confirmed resolution after opening DragStrip.
+- User authorized merge on 2026-10-27. PRs #1–#6 merged in dependency order.
+- Merged commit 3f00df650b63e25160bc1c9489caa9c8590091d0 has zero file differences from combined head 2ae0ed17d436ebd6b8c48f6a0afc81e83dad2fa2.
+- No new gameplay modifications were made during merge. Android/device checks and detailed visual evidence remain outstanding.
+- Sections below retain the pre-test baseline and original checklist for traceability.
 
 ## Baseline
 - Reviewed gameplay commit: 05d08ed371697e42e6a1be8010b8d2e2376a2552.
