@@ -72,13 +72,14 @@ namespace NeonQuarter
             retry=Button(root,"RACE AGAIN",new Vector2(.77f,.69f),new Vector2(.98f,.77f),()=>{race.ResetRace();world.RefreshGarage();});
             controls=Panel(dash,"Touch pedals",Color.clear,Vector2.zero,Vector2.one).gameObject;
             Pedal(controls.transform,"CLUTCH",new Vector2(.02f,.12f),new Vector2(.105f,.74f),"<Gamepad>/leftTrigger");
-            Pedal(controls.transform,"BRAKE",new Vector2(.12f,.12f),new Vector2(.205f,.74f),"<Gamepad>/leftShoulder");
+            Pedal(controls.transform,"BRAKE",new Vector2(.12f,.12f),new Vector2(.205f,.74f),"<Gamepad>/leftStick/y");
             Pedal(controls.transform,"-",new Vector2(.22f,.32f),new Vector2(.275f,.82f),"<Gamepad>/buttonWest");
             Pedal(controls.transform,"+",new Vector2(.715f,.32f),new Vector2(.77f,.82f),"<Gamepad>/buttonNorth");
             Pedal(controls.transform,"NOS",new Vector2(.78f,.16f),new Vector2(.86f,.81f),"<Gamepad>/buttonSouth");
             Pedal(controls.transform,"GAS",new Vector2(.885f,.08f),new Vector2(.98f,.93f),"<Gamepad>/rightTrigger");
             drivingHint=Label(root,"",16,Gold,new Vector2(.24f,.69f),new Vector2(.73f,.75f));
             drivingHint.gameObject.name="Driving guidance";
+            race.ControlsReset+=ResetTouchControls;
             BuildGarage();
             workbench=gameObject.AddComponent<GarageWorkbench>();workbench.Configure(root,garage,()=>{ApplyCar();RefreshGarage();},artwork);
             pausePanel=Panel(root,"Pause",Ink,new Vector2(.3f,.38f),new Vector2(.7f,.68f)).gameObject;
@@ -248,7 +249,7 @@ namespace NeonQuarter
                 glyph.gameObject.AddComponent<ControlGlyph>().Configure(value);
             }
             if(value=="GAS")b.GetComponent<Image>().color=new Color(.22f,.18f,.11f);
-            if(value=="GAS"||value=="CLUTCH")b.gameObject.AddComponent<AnalogPedal>().controlPath=path;
+            if(value=="GAS"||value=="CLUTCH"||value=="BRAKE")b.gameObject.AddComponent<AnalogPedal>().controlPath=path;
             else b.gameObject.AddComponent<OnScreenButton>().controlPath=path;
             int pedal=value=="CLUTCH"?0:value=="BRAKE"?1:value=="GAS"?2:-1;
             if(pedal>=0)
@@ -263,7 +264,13 @@ namespace NeonQuarter
             var fill=Panel(rt,"Fill",color,Vector2.zero,Vector2.one).GetComponent<Image>();
             fill.sprite=Resources.Load<Sprite>("Art/white");fill.type=Image.Type.Filled;fill.fillMethod=Image.FillMethod.Horizontal;return fill;
         }
-        private void OnDestroy(){if(garage!=null)garage.Changed-=RefreshGarage;artwork?.Dispose();}
+        private void ResetTouchControls()
+        {
+            if(controls==null)return;
+            controls.SetActive(false);
+            controls.SetActive(!race.Paused&&!inGarage&&race.State!=RaceState.Finished);
+        }
+        private void OnDestroy(){if(race!=null)race.ControlsReset-=ResetTouchControls;if(garage!=null)garage.Changed-=RefreshGarage;artwork?.Dispose();}
     }
 }
 
