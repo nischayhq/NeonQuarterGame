@@ -21,6 +21,8 @@ namespace NeonQuarter
         private bool inGarage;
         private GarageWorkbench workbench;
         private float nextRefresh;
+        private Text drivingHint;
+        private DrivingCue lastCue = DrivingCue.Hidden;
         private Sprite[] carSprites;
         public void Configure(RaceDirector r,GarageManager g,PixelWorld w)
         {
@@ -58,6 +60,8 @@ namespace NeonQuarter
             Pedal(controls.transform,"+",new Vector2(.64f,.13f),new Vector2(.71f,.86f),"<Gamepad>/buttonNorth");
             Pedal(controls.transform,"NOS",new Vector2(.73f,.13f),new Vector2(.83f,.86f),"<Gamepad>/buttonSouth");
             Pedal(controls.transform,"GAS",new Vector2(.86f,.13f),new Vector2(.98f,.86f),"<Gamepad>/rightTrigger");
+            drivingHint=Label(root,"",16,Gold,new Vector2(.24f,.69f),new Vector2(.73f,.75f));
+            drivingHint.gameObject.name="Driving guidance";
             BuildGarage();
             workbench=gameObject.AddComponent<GarageWorkbench>();workbench.Configure(root,garage,()=>{ApplyCar();RefreshGarage();});
             pausePanel=Panel(root,"Pause",Ink,new Vector2(.3f,.38f),new Vector2(.7f,.68f)).gameObject;
@@ -130,7 +134,18 @@ namespace NeonQuarter
             eventButton.GetComponentInChildren<Text>().text=race.InTournament?"EVENT: NIGHT CUP":"EVENT: QUICK RACE";
             garageButton.interactable=race.State==RaceState.Ready||race.State==RaceState.Finished;
             if(Time.unscaledTime<nextRefresh)return;nextRefresh=Time.unscaledTime+.05f;
-            var sim=race.Player.Simulation;speed.text=race.Player.SpeedKph.ToString("000");gear.text=race.Player.Transmission.Gear.ToString();
+            var sim=race.Player.Simulation;
+            var transmission=race.Player.Transmission;
+            var cue=DrivingCoach.Evaluate(race.State,race.Paused,inGarage,sim.Rpm,sim.Spec.RedlineRpm,
+                transmission.Gear,sim.Spec.Ratios.Length,transmission.IsShifting);
+            if(cue!=lastCue)
+            {
+                lastCue=cue;drivingHint.text=DrivingCoach.Message(cue);
+                drivingHint.color=cue==DrivingCue.LaunchReady||cue==DrivingCue.ShiftNow
+                    ?new Color(.35f,1f,.6f):cue==DrivingCue.LowerLaunchRpm||cue==DrivingCue.ShiftLate
+                    ?new Color(1f,.4f,.3f):Gold;
+            }
+            speed.text=race.Player.SpeedKph.ToString("000");gear.text=race.Player.Transmission.Gear.ToString();
             rpm.text=$"{sim.Rpm:0} RPM   /   NOS {sim.NosRemaining:0.0}s";
             revFill.fillAmount=(float)(sim.Rpm/sim.Spec.RedlineRpm);
             revFill.color=sim.Rpm>sim.Spec.RedlineRpm*.96?Color.red:Gold;
