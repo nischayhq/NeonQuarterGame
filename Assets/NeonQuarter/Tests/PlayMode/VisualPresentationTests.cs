@@ -77,15 +77,12 @@ namespace NeonQuarter.Tests
         {
             var renderer=graphic.GetComponent<CanvasRenderer>();
             Assert.That(renderer,Is.Not.Null,graphic.name+" requires a CanvasRenderer");
-            var mesh=new Mesh();
-            try
-            {
-                renderer.GetMesh(mesh);
-                Assert.That(mesh.vertexCount,Is.GreaterThan(0),graphic.name+" did not submit a UI mesh");
-                Assert.That(graphic.rectTransform.rect.width,Is.GreaterThan(0));
-                Assert.That(graphic.rectTransform.rect.height,Is.GreaterThan(0));
-            }
-            finally{Object.Destroy(mesh);}
+            // Inspect the renderer-owned mesh; do not allocate or destroy it.
+            var mesh=renderer.GetMesh();
+            Assert.That(mesh,Is.Not.Null,graphic.name+" has no submitted UI mesh");
+            Assert.That(mesh.vertexCount,Is.GreaterThan(0),graphic.name+" did not submit a UI mesh");
+            Assert.That(graphic.rectTransform.rect.width,Is.GreaterThan(0));
+            Assert.That(graphic.rectTransform.rect.height,Is.GreaterThan(0));
         }
     }
 }
