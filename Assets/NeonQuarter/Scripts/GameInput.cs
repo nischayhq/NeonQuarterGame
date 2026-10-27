@@ -16,6 +16,7 @@ namespace NeonQuarter
         {
             actions = Instantiate(source);
             throttle = actions.FindAction("Drive/Throttle", true); brake = actions.FindAction("Drive/Brake", true);
+            brake.AddBinding("<Gamepad>/leftStick/y");
             clutch = actions.FindAction("Drive/Clutch", true); nos = actions.FindAction("Drive/Nos", true);
             up = actions.FindAction("Drive/ShiftUp", true); down = actions.FindAction("Drive/ShiftDown", true);
             pause = actions.FindAction("Drive/Pause", true);
