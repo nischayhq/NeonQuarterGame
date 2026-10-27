@@ -24,7 +24,9 @@ namespace NeonQuarter
         private bool inGarage;
         private GarageWorkbench workbench;
         private GarageArtwork artwork;
-        private CockpitDial dial;
+        private CockpitDial dial,speedDial;
+        private GameInput liveInput;
+        private readonly Image[] pedalTravel=new Image[3];
         private float nextRefresh;
         private Text drivingHint;
         private DrivingCue lastCue = DrivingCue.Hidden;
@@ -32,7 +34,7 @@ namespace NeonQuarter
         public void Configure(RaceDirector r,GarageManager g,PixelWorld w)
         {
             artwork=new GarageArtwork();
-            race=r;garage=g;world=w;font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            race=r;garage=g;world=w;liveInput=r.GetComponent<GameInput>();font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             carSprites=new[]{Resources.Load<Sprite>("Art/coupe"),Resources.Load<Sprite>("Art/muscle"),Resources.Load<Sprite>("Art/hatch")};
             var canvas=gameObject.AddComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;
             var scale=gameObject.AddComponent<CanvasScaler>();scale.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -47,22 +49,21 @@ namespace NeonQuarter
             Button(top,"II",new Vector2(.945f,.15f),new Vector2(.99f,.85f),()=>{if(!inGarage)race.SetPaused(!race.Paused);});
             var dash=Panel(root,"Dashboard",Ink,Vector2.zero,new Vector2(1,.27f));dashboard=dash.gameObject;
             Panel(dash,"Dashboard top trim",new Color(.20f,.35f,.42f),new Vector2(0,.985f),Vector2.one);
-            var instrument=Panel(dash,"Tachometer",Color.clear,new Vector2(.345f,.08f),new Vector2(.565f,.91f));
-            dial=instrument.gameObject.AddComponent<CockpitDial>();dial.raycastTarget=false;
-            Panel(dash,"Gear well",new Color(.07f,.12f,.17f),new Vector2(.568f,.23f),new Vector2(.626f,.74f));
-            Label(dash,"GEAR",11,Gold,new Vector2(.568f,.72f),new Vector2(.626f,.85f));
-            Label(dash,"NEON SPORT  /  RPM",12,Gold,new Vector2(.35f,.83f),new Vector2(.56f,.91f));
-            speed=Label(dash,"000",58,Color.white,new Vector2(.402f,.33f),new Vector2(.51f,.66f));
-            Label(dash,"KM/H",13,Color.gray,new Vector2(.41f,.22f),new Vector2(.50f,.35f));
-            gear=Label(dash,"1",48,Gold,new Vector2(.57f,.26f),new Vector2(.625f,.72f));
-            rpm=Label(dash,"",14,Gold,new Vector2(.34f,.01f),new Vector2(.68f,.16f));
+            Transform rpmFace,speedFace;
+            dial=Gauge(dash,"Tachometer",.28f,.47f,9,1,out rpmFace);
+            speedDial=Gauge(dash,"Speedometer",.52f,.71f,8,40,out speedFace);speedDial.SetRedline(1);
+            Label(rpmFace,"RPM x1000",12,Gold,new Vector2(.25f,.20f),new Vector2(.75f,.30f));
+            Label(speedFace,"KM/H",12,Gold,new Vector2(.30f,.20f),new Vector2(.70f,.30f));
+            speed=Label(speedFace,"000",26,Color.white,new Vector2(.30f,.30f),new Vector2(.70f,.44f));
+            Label(dash,"GEAR",11,Gold,new Vector2(.47f,.68f),new Vector2(.52f,.79f));
+            gear=Label(dash,"1",40,Gold,new Vector2(.472f,.30f),new Vector2(.518f,.66f));
+            rpm=Label(dash,"",13,Gold,new Vector2(.29f,.005f),new Vector2(.71f,.10f));
             for(int i=0;i<revLights.Length;i++)
             {
-                float x=.355f+i*.0162f;
-                revLights[i]=Panel(dash,"Rev light "+i,new Color(.12f,.17f,.21f),
-                    new Vector2(x,.91f),new Vector2(x+.012f,.94f)).GetComponent<Image>();
+                float x=.31f+i*.020f;
+                revLights[i]=Panel(dash,"Rev light "+i,new Color(.12f,.17f,.21f),new Vector2(x,.96f),new Vector2(x+.015f,.985f)).GetComponent<Image>();
             }
-            nosFill=Bar(dash,"NOS reserve",new Vector2(.72f,.92f),new Vector2(.84f,.96f),new Color(.3f,.8f,1));
+            nosFill=Bar(dash,"NOS reserve",new Vector2(.785f,.87f),new Vector2(.855f,.92f),new Color(.3f,.8f,1));
             distanceFill=Bar(root,"Track progress",new Vector2(0,.895f),new Vector2(1,.90f),Gold);
             status=Label(root,"",22,Color.white,new Vector2(.16f,.81f),new Vector2(.84f,.88f));
             telemetry=Label(root,"",15,Color.white,new Vector2(.22f,.76f),new Vector2(.78f,.81f));
@@ -70,12 +71,12 @@ namespace NeonQuarter
             eventButton=Button(root,"EVENT: QUICK RACE",new Vector2(.77f,.59f),new Vector2(.98f,.67f),()=>race.ToggleEvent());
             retry=Button(root,"RACE AGAIN",new Vector2(.77f,.69f),new Vector2(.98f,.77f),()=>{race.ResetRace();world.RefreshGarage();});
             controls=Panel(dash,"Touch pedals",Color.clear,Vector2.zero,Vector2.one).gameObject;
-            Pedal(controls.transform,"CLUTCH",new Vector2(.02f,.13f),new Vector2(.13f,.86f),"<Gamepad>/leftTrigger");
-            Pedal(controls.transform,"BRAKE",new Vector2(.15f,.13f),new Vector2(.24f,.86f),"<Gamepad>/leftShoulder");
-            Pedal(controls.transform,"-",new Vector2(.26f,.13f),new Vector2(.33f,.86f),"<Gamepad>/buttonWest");
-            Pedal(controls.transform,"+",new Vector2(.64f,.13f),new Vector2(.71f,.86f),"<Gamepad>/buttonNorth");
-            Pedal(controls.transform,"NOS",new Vector2(.73f,.13f),new Vector2(.83f,.86f),"<Gamepad>/buttonSouth");
-            Pedal(controls.transform,"GAS",new Vector2(.86f,.13f),new Vector2(.98f,.86f),"<Gamepad>/rightTrigger");
+            Pedal(controls.transform,"CLUTCH",new Vector2(.02f,.12f),new Vector2(.105f,.74f),"<Gamepad>/leftTrigger");
+            Pedal(controls.transform,"BRAKE",new Vector2(.12f,.12f),new Vector2(.205f,.74f),"<Gamepad>/leftShoulder");
+            Pedal(controls.transform,"-",new Vector2(.22f,.32f),new Vector2(.275f,.82f),"<Gamepad>/buttonWest");
+            Pedal(controls.transform,"+",new Vector2(.715f,.32f),new Vector2(.77f,.82f),"<Gamepad>/buttonNorth");
+            Pedal(controls.transform,"NOS",new Vector2(.78f,.16f),new Vector2(.86f,.81f),"<Gamepad>/buttonSouth");
+            Pedal(controls.transform,"GAS",new Vector2(.885f,.08f),new Vector2(.98f,.93f),"<Gamepad>/rightTrigger");
             drivingHint=Label(root,"",16,Gold,new Vector2(.24f,.69f),new Vector2(.73f,.75f));
             drivingHint.gameObject.name="Driving guidance";
             BuildGarage();
@@ -85,6 +86,20 @@ namespace NeonQuarter
             Button(pausePanel.transform,"RESUME",new Vector2(.2f,.12f),new Vector2(.8f,.45f),()=>race.SetPaused(false));
             gameObject.AddComponent<RaceOverlay>().Configure(root,race,()=>inGarage,()=>{race.NextRace();world.RefreshGarage();},()=>ToggleGarage(true),artwork);
             pausePanel.SetActive(false);garage.Changed+=RefreshGarage;RefreshGarage();ToggleGarage(true);
+        }
+        private CockpitDial Gauge(Transform parent,string name,float left,float right,int divisions,int step,out Transform face)
+        {
+            var slot=Panel(parent,name+" slot",Color.clear,new Vector2(left,.10f),new Vector2(right,.94f));
+            var square=Panel(slot,name,Color.clear,Vector2.zero,Vector2.one);
+            var fit=square.gameObject.AddComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=1;
+            var gauge=square.gameObject.AddComponent<CockpitDial>();gauge.raycastTarget=false;face=square;
+            for(int i=0;i<=divisions;i++)
+            {
+                float angle=(210f-240f*i/divisions)*Mathf.Deg2Rad;
+                Vector2 center=new Vector2(.5f+Mathf.Cos(angle)*.285f,.5f+Mathf.Sin(angle)*.285f);
+                Label(square,(i*step).ToString(),12,new Color(.81f,.86f,.91f),center-new Vector2(.065f,.045f),center+new Vector2(.065f,.045f));
+            }
+            return gauge;
         }
         private void BuildGarage()
         {
@@ -167,7 +182,9 @@ namespace NeonQuarter
             garageButton.interactable=race.State==RaceState.Ready||race.State==RaceState.Finished;
             if(Time.unscaledTime<nextRefresh)return;nextRefresh=Time.unscaledTime+.05f;
             var sim=race.Player.Simulation;
-            dial.SetRpm((float)(sim.Rpm/sim.Spec.RedlineRpm));
+            dial.SetRpm((float)(sim.Rpm/9000.0));dial.SetRedline((float)(sim.Spec.RedlineRpm/9000.0));
+            speedDial.SetRpm((float)(race.Player.SpeedKph/320.0));
+            if(liveInput!=null){pedalTravel[0].fillAmount=liveInput.Clutch;pedalTravel[1].fillAmount=liveInput.Brake;pedalTravel[2].fillAmount=liveInput.Throttle;}
             var transmission=race.Player.Transmission;
             var cue=DrivingCoach.Evaluate(race.State,race.Paused,inGarage,sim.Rpm,sim.Spec.RedlineRpm,
                 transmission.Gear,sim.Spec.Ratios.Length,transmission.IsShifting);
@@ -231,8 +248,14 @@ namespace NeonQuarter
                 glyph.gameObject.AddComponent<ControlGlyph>().Configure(value);
             }
             if(value=="GAS")b.GetComponent<Image>().color=new Color(.22f,.18f,.11f);
-            if(value=="GAS")b.gameObject.AddComponent<AnalogPedal>().controlPath=path;
+            if(value=="GAS"||value=="CLUTCH")b.gameObject.AddComponent<AnalogPedal>().controlPath=path;
             else b.gameObject.AddComponent<OnScreenButton>().controlPath=path;
+            int pedal=value=="CLUTCH"?0:value=="BRAKE"?1:value=="GAS"?2:-1;
+            if(pedal>=0)
+            {
+                pedalTravel[pedal]=Bar(b.transform,"Pedal travel",new Vector2(.91f,.26f),new Vector2(.96f,.90f),Gold);
+                pedalTravel[pedal].fillMethod=Image.FillMethod.Vertical;pedalTravel[pedal].fillAmount=0;
+            }
         }
         private Image Bar(Transform parent,string name,Vector2 min,Vector2 max,Color color)
         {
@@ -243,4 +266,5 @@ namespace NeonQuarter
         private void OnDestroy(){if(garage!=null)garage.Changed-=RefreshGarage;artwork?.Dispose();}
     }
 }
+
 

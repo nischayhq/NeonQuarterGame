@@ -26,7 +26,7 @@ namespace NeonQuarter
                 return;
             }
             bool brake=symbol=="BRAKE";
-            float w=size*(brake?.76f:.46f),h=size*(brake?.47f:.87f);
+            float w=r.width*(brake?.87f:.67f),h=r.height*(brake?.60f:.92f);
             Quad(vh,new Rect(c.x-w/2,c.y-h/2,w,h),metal);
             Quad(vh,new Rect(c.x-w/2+3,c.y-h/2+3,w-6,h-6),new Color(.08f,.14f,.18f));
             for(int i=0;i<4;i++)
@@ -44,3 +44,4 @@ namespace NeonQuarter
         }
     }
 }
+

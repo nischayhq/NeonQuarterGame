@@ -60,8 +60,9 @@ namespace NeonQuarter.Tests
             root.GetComponentInChildren<GameHud>().SendMessage("ToggleGarage",false);
             yield return null;
             Canvas.ForceUpdateCanvases();
-            var dial=root.GetComponentInChildren<CockpitDial>();
-            Assert.That(dial,Is.Not.Null);AssertRendered(dial);
+            var dials=root.GetComponentsInChildren<CockpitDial>();
+            Assert.That(dials.Length,Is.EqualTo(2));
+            foreach(var dial in dials)AssertRendered(dial);
             var glyphs=root.GetComponentsInChildren<ControlGlyph>();
             Assert.That(glyphs.Length,Is.EqualTo(5));
             foreach(var glyph in glyphs)AssertRendered(glyph);
@@ -86,3 +87,4 @@ namespace NeonQuarter.Tests
         }
     }
 }
+
