@@ -9,12 +9,15 @@ namespace NeonQuarter.Tests
         [Test]public void OverlayLabelsDoNotShareObjectsWithImages()
         {
             var root=new GameObject("Overlay regression",typeof(RectTransform));
+            GarageArtwork artwork=null;
             try
             {
+                artwork=new GarageArtwork();
                 var overlay=root.AddComponent<RaceOverlay>();
-                Assert.DoesNotThrow(()=>overlay.Configure(root.transform,null,()=>false,()=>{},()=>{}));
+                Assert.DoesNotThrow(()=>overlay.Configure(root.transform,null,()=>false,()=>{},()=>{},artwork));
                 var labels=root.GetComponentsInChildren<Text>(true);
-                Assert.That(labels.Length,Is.EqualTo(5));
+                Assert.That(System.Array.Exists(labels,label=>label.text=="YOUR TIME"),Is.True);
+                Assert.That(System.Array.Exists(labels,label=>label.text=="RIVAL TIME"),Is.True);
                 foreach(var label in labels)
                 {
                     Assert.That(label.GetComponent<Image>(),Is.Null);
@@ -23,7 +26,7 @@ namespace NeonQuarter.Tests
                 Assert.That(root.GetComponentsInChildren<Button>(true).Length,Is.EqualTo(2));
                 LogAssert.NoUnexpectedReceived();
             }
-            finally{Object.DestroyImmediate(root);}
+            finally{Object.DestroyImmediate(root);artwork?.Dispose();}
         }
     }
 }

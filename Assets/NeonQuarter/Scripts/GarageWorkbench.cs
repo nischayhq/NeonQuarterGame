@@ -15,16 +15,18 @@ namespace NeonQuarter
         private double[] ratios;
         private readonly Text[] ratioLabels=new Text[7];
         private Action changed;
-        public void Configure(Transform parent,GarageManager manager,Action onChanged)
+        private GarageArtwork artwork;
+        private readonly Button[] tabs=new Button[5];
+        public void Configure(Transform parent,GarageManager manager,Action onChanged,GarageArtwork sharedArtwork)
         {
-            garage=manager;changed=onChanged;font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            garage=manager;changed=onChanged;artwork=sharedArtwork;font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             panel=Box(parent,"Workbench",new Vector2(.025f,.22f),new Vector2(.975f,.88f),new Color(.045f,.06f,.085f,.99f));
             panel.GetComponent<Image>().raycastTarget=true;
-            Btn(panel,"DEALERSHIP",.02f,.87f,.19f,.97f,()=>Open(0));
-            Btn(panel,"GEAR TUNING",.20f,.87f,.38f,.97f,()=>Open(1));
-            Btn(panel,"DYNO",.39f,.87f,.50f,.97f,()=>Open(2));
-            Btn(panel,"PARTS",.51f,.87f,.65f,.97f,()=>Open(3));
-            Btn(panel,"AUDIO",.68f,.87f,.81f,.97f,()=>Open(4));
+            tabs[0]=Btn(panel,"DEALERSHIP",.02f,.87f,.19f,.97f,()=>Open(0));
+            tabs[1]=Btn(panel,"GEAR TUNING",.20f,.87f,.38f,.97f,()=>Open(1));
+            tabs[2]=Btn(panel,"DYNO",.39f,.87f,.50f,.97f,()=>Open(2));
+            tabs[3]=Btn(panel,"PARTS",.51f,.87f,.65f,.97f,()=>Open(3));
+            tabs[4]=Btn(panel,"AUDIO",.68f,.87f,.81f,.97f,()=>Open(4));
             Btn(panel,"CLOSE",.84f,.87f,.98f,.97f,Close);
             message=Label(panel,"",.03f,.01f,.97f,.10f,16);
             content=Box(panel,"Content",new Vector2(.02f,.12f),new Vector2(.98f,.84f),Color.clear);
@@ -34,6 +36,11 @@ namespace NeonQuarter
         public void Open(int selected)
         {
             page=selected;panel.gameObject.SetActive(true);panel.SetAsLastSibling();
+            for(int i=0;i<tabs.Length;i++)
+            {
+                tabs[i].GetComponent<Image>().color=i==page?new Color(.28f,.24f,.14f):new Color(.08f,.14f,.19f);
+                tabs[i].GetComponentInChildren<Text>().color=i==page?new Color(1,.79f,.37f):new Color(.66f,.76f,.81f);
+            }
             foreach(Transform child in content){child.gameObject.SetActive(false);Destroy(child.gameObject);}
             message.text="";
             if(page==0)Dealer();else if(page==1)Tune();else if(page==2)Dyno();else if(page==3)Parts();else AudioSettings();
@@ -78,24 +85,49 @@ namespace NeonQuarter
         private void Parts()
         {
             var build=garage.CurrentBuild;var snapshot=garage.Snapshot;
-            Label(content,GarageManager.CarNames[snapshot.CarIndex]+" / INDIVIDUAL BUILD",.03f,.88f,.97f,1,22);
+            Label(content,GarageManager.CarNames[snapshot.CarIndex]+"  /  PARTS CATALOG",.03f,.91f,.69f,1,22);
+            Label(content,snapshot.Credits.ToString("N0")+" CR",.70f,.91f,.97f,1,20).color=new Color(1,.79f,.37f);
             for(int i=0;i<3;i++)
             {
-                int index=i;float x=.02f+i*.325f;var part=(UpgradePart)i;
+                int index=i;float x=.015f+i*.328f;var part=(UpgradePart)i;
                 int level=garage.Level(part),cost=garage.Cost(part);
-                var upgrade=Btn(content,part.ToString().ToUpperInvariant()+" "+level+"/5\n"+(level==5?"MAX":cost+" CR / UPGRADE"),x,.62f,x+.30f,.84f,()=>
+                string title=new[]{"ENGINE","RACING TYRES","NITROUS KIT"}[i];
+                string purchase=level==5?"MAX LEVEL":cost.ToString("N0")+" CR";
+                var upgrade=PartCard(i,title,"STAGE "+level+" / 5  -  "+purchase,x,.62f,.88f,()=>
                 {
-                    bool ok=garage.Buy(part);if(ok)changed?.Invoke();Open(3);message.text=ok?"UPGRADE SAVED FOR THIS CAR":garage.LastError??"PURCHASE REJECTED";
-                });upgrade.interactable=level<5&&snapshot.Credits>=cost;
+                    bool ok=garage.Buy(part);if(ok)changed?.Invoke();Open(3);
+                    message.text=ok?"UPGRADE FITTED AND SAVED":garage.LastError??"NOT ENOUGH CREDITS";
+                });
+                upgrade.interactable=level<5&&snapshot.Credits>=cost;
+                for(int n=0;n<5;n++)Box(upgrade.transform,"Upgrade level "+n,
+                    new Vector2(.41f+n*.105f,.11f),new Vector2(.49f+n*.105f,.15f),
+                    n<level?new Color(.26f,.82f,.66f):new Color(.19f,.28f,.34f));
                 bool wheelOwned=(build.OwnedWheels&(1<<i))!=0,kitOwned=(build.OwnedKits&(1<<i))!=0;
-                string wheelName=new[]{"STOCK WHEELS","SILVER FINISH","BRONZE FINISH"}[i];
-                string kitName=new[]{"STOCK BODY","STREET SKIRT","TRACK TRIM"}[i];
-                var wheel=Btn(content,wheelName+"\n"+(build.WheelStyle==i?"EQUIPPED":wheelOwned?"EQUIP":GarageManager.CosmeticPrice(true,i)+" CR / BUY"),x,.32f,x+.30f,.54f,()=>Cosmetic(true,index));
+                string wheelName=new[]{"STOCK ALLOY","SILVER MULTISPOKE","BRONZE FIVE SPOKE"}[i];
+                string kitName=new[]{"FACTORY BODY","STREET AERO","TRACK AERO"}[i];
+                var wheel=PartCard(3+i,wheelName,build.WheelStyle==i?"EQUIPPED":wheelOwned?"OWNED  /  EQUIP":GarageManager.CosmeticPrice(true,i).ToString("N0")+" CR  /  BUY",x,.32f,.58f,()=>Cosmetic(true,index));
                 wheel.interactable=build.WheelStyle!=i&&(wheelOwned||snapshot.Credits>=GarageManager.CosmeticPrice(true,i));
-                var kit=Btn(content,kitName+"\n"+(build.BodyKit==i?"EQUIPPED":kitOwned?"EQUIP":GarageManager.CosmeticPrice(false,i)+" CR / BUY"),x,.02f,x+.30f,.24f,()=>Cosmetic(false,index));
+                if(build.WheelStyle==i)Equipped(wheel.transform);
+                var kit=PartCard(6+i,kitName,build.BodyKit==i?"EQUIPPED":kitOwned?"OWNED  /  EQUIP":GarageManager.CosmeticPrice(false,i).ToString("N0")+" CR  /  BUY",x,.02f,.28f,()=>Cosmetic(false,index));
                 kit.interactable=build.BodyKit!=i&&(kitOwned||snapshot.Credits>=GarageManager.CosmeticPrice(false,i));
+                if(build.BodyKit==i)Equipped(kit.transform);
             }
-            message.text="Parts belong to this car. Owned cosmetics can be re-equipped free. Cosmetics do not change performance.";
+            message.text="PERFORMANCE UPGRADES  /  WHEEL FINISHES  /  BODY TRIM     -     Purchases save to this car.";
+        }
+        private Button PartCard(int icon,string title,string detail,float x,float y,float top,Action action)
+        {
+            var button=Btn(content,"",x,y,x+.313f,top,action);
+            var caption=button.GetComponentInChildren<Text>();caption.text=title;
+            caption.rectTransform.anchorMin=new Vector2(.41f,.55f);caption.rectTransform.anchorMax=new Vector2(.97f,.89f);
+            caption.alignment=TextAnchor.MiddleLeft;caption.fontStyle=FontStyle.Bold;caption.resizeTextMaxSize=16;
+            artwork.Icon(button.transform,icon,new Vector2(.015f,.04f),new Vector2(.38f,.96f));
+            var status=Label(button.transform,detail,.41f,.20f,.97f,.52f,13);
+            status.alignment=TextAnchor.MiddleLeft;status.color=new Color(.67f,.80f,.85f);
+            return button;
+        }
+        private void Equipped(Transform parent)
+        {
+            Box(parent,"Equipped indicator",new Vector2(.41f,.10f),new Vector2(.95f,.14f),new Color(1,.76f,.34f));
         }
         private void Cosmetic(bool wheels,int index)
         {
@@ -160,11 +192,14 @@ namespace NeonQuarter
         }
         private Button Btn(Transform parent,string name,float x,float y,float xx,float yy,Action action)
         {
-            var rt=Box(parent,name,new Vector2(x,y),new Vector2(xx,yy),new Color(.18f,.23f,.28f));rt.GetComponent<Image>().raycastTarget=true;
+            var rt=Box(parent,name,new Vector2(x,y),new Vector2(xx,yy),new Color(.065f,.105f,.155f));rt.GetComponent<Image>().raycastTarget=true;
+            artwork.Style(rt.GetComponent<Image>());
             var b=rt.gameObject.AddComponent<Button>();b.onClick.AddListener(()=>action());
+            var colors=b.colors;colors.highlightedColor=new Color(.75f,.9f,1f);colors.pressedColor=new Color(1,.76f,.34f);b.colors=colors;
             var nav=b.navigation;nav.mode=Navigation.Mode.None;b.navigation=nav;Label(rt,name,.02f,.02f,.98f,.98f,18);return b;
         }
     }
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class DynoGraph : MaskableGraphic
     {
         private VehicleSpec spec;
@@ -198,3 +233,4 @@ namespace NeonQuarter
         }
     }
 }
+

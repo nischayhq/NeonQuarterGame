@@ -5,7 +5,8 @@ No Pixel Car Racer source, logos, vehicle brands, sprites or music are included.
 
 ## Delivery status
 
-Source project generated for Unity **2022.3.62f1 LTS**, URP **14.0.12**, Input System **1.7.0**, Newtonsoft JSON **3.2.1**.
+Current project targets Unity **6000.6.7f1**, URP **17.6.0**, Input System **1.20.1**, Newtonsoft JSON **3.2.2**.
+See [M0 validation](Docs/M0-VALIDATION.md) for the combined branch baseline and remaining test evidence.
 This is an implemented, uncompiled game project, **not a verified production release**.
 No Unity Editor, platform SDK, signing identity or target device was available during generation.
 The archive contains source and assets, not an APK, AAB or IPA.
@@ -56,7 +57,7 @@ Touch controls produce a virtual gamepad and share the same Drive action map as 
 
 `NeonQuarter.Editor.ProjectSetup.Configure`, `BuildAutomation.Android` and `BuildAutomation.IOS`
 are batch-mode entrypoints. `Tools/unity-ci.sh` dispatches configuration, tests, Android AAB and iOS Xcode export.
-The included GitHub workflow runs EditMode tests when supplied with a valid Unity license.
+The included GitHub workflow runs EditMode and PlayMode tests sequentially on a Windows self-hosted runner with an activated matching Unity Editor. See `Docs/WINDOWS-CI.md` and `Tools/unity-ci.ps1`.
 Signing keys, Apple provisioning and store publishing are intentionally not embedded in source.
 
 ## Important limits

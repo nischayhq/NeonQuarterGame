@@ -169,3 +169,7 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# These authored game assets are stored as regular Git binary blobs.
+Assets/NeonQuarter/Resources/Art/*.png -filter -diff -merge -text
+Assets/NeonQuarter/Resources/Audio/*.wav -filter -diff -merge -text
