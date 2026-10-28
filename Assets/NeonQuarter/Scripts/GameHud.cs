@@ -20,6 +20,8 @@ namespace NeonQuarter
         private int litRevs=-1;
         private Text garageCount;
         private GameObject garagePanel,controls,pausePanel,dashboard;
+        private Button modeButton;
+        private Text modeHelp;
         private Button start,garageButton,retry,eventButton;
         private bool inGarage;
         private GarageWorkbench workbench;
@@ -69,6 +71,8 @@ namespace NeonQuarter
             telemetry=Label(root,"",15,Color.white,new Vector2(.22f,.76f),new Vector2(.78f,.81f));
             start=Button(root,"STAGE  /  402 M",new Vector2(.77f,.69f),new Vector2(.98f,.77f),()=>race.StartRace());
             eventButton=Button(root,"EVENT: QUICK RACE",new Vector2(.77f,.59f),new Vector2(.98f,.67f),()=>race.ToggleEvent());
+            modeButton=Button(root,"MODE: EXPERT",new Vector2(.77f,.49f),new Vector2(.98f,.57f),()=>race.CycleDrivingMode());
+            modeHelp=Label(root,"",13,Gold,new Vector2(.02f,.28f),new Vector2(.98f,.34f));
             retry=Button(root,"RACE AGAIN",new Vector2(.77f,.69f),new Vector2(.98f,.77f),()=>{race.ResetRace();world.RefreshGarage();});
             controls=Panel(dash,"Touch pedals",Color.clear,Vector2.zero,Vector2.one).gameObject;
             Pedal(controls.transform,"CLUTCH",new Vector2(.02f,.12f),new Vector2(.105f,.74f),"<Gamepad>/leftTrigger");
@@ -175,6 +179,9 @@ namespace NeonQuarter
             if(race==null)return;
             if(inGarage && !race.Paused)race.SetPaused(true);
             pausePanel.SetActive(race.Paused&&!inGarage);
+            modeButton.gameObject.SetActive(!inGarage&&!race.Paused&&race.State==RaceState.Ready);
+            modeButton.GetComponentInChildren<Text>().text="MODE: "+race.Mode.ToString().ToUpperInvariant();
+            modeHelp.text=inGarage?"":race.ControlInstructions+" / SLIDE PEDALS DOWN TO RELEASE";
             controls.SetActive(!race.Paused&&!inGarage&&race.State!=RaceState.Finished);
             start.gameObject.SetActive(!inGarage&&!race.Paused&&race.State==RaceState.Ready);
             retry.gameObject.SetActive(false);
@@ -196,8 +203,9 @@ namespace NeonQuarter
                     ?new Color(.35f,1f,.6f):cue==DrivingCue.LowerLaunchRpm||cue==DrivingCue.ShiftLate
                     ?new Color(1f,.4f,.3f):Gold;
             }
-            speed.text=race.Player.SpeedKph.ToString("000");gear.text=race.Player.Transmission.Gear.ToString();
-            rpm.text=$"{sim.Rpm:0} RPM   /   NOS {sim.NosRemaining:0.0}s";
+            drivingHint.text=transmission.Gear==0?"NEUTRAL / SHIFT UP TO ENGAGE":race.Mode==DrivingMode.Expert?DrivingCoach.Message(cue):"AUTO CLUTCH / "+(race.Mode==DrivingMode.Beginner?"AUTO SHIFT":"TAP +/- TO SHIFT");
+            speed.text=race.Player.SpeedKph.ToString("000");gear.text=transmission.Gear==0?"N":transmission.Gear.ToString();
+            rpm.text=$"{sim.Rpm:0} RPM   /   NOS {sim.NosRemaining:0.0}s / TIRES {sim.TireTemperature:0}C";
             int count=Mathf.Clamp(Mathf.FloorToInt((float)(sim.Rpm/sim.Spec.RedlineRpm)*revLights.Length),0,revLights.Length);
             if(count!=litRevs)
             {
