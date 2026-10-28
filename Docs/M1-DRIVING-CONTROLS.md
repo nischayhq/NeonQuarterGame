@@ -10,11 +10,18 @@ Numerical fallback: mechanically translated Step equations executed in JavaScrip
 ## Input slice
 Brake uses AnalogPedal on leftStick/y; existing keyboard and shoulder bindings remain. HUD resets touch controls on pause, finish and grid reset. PlayMode coverage checks fractional brake through GameInput, pointer ownership and pause/retry release.
 
-## Remaining
+## Final implementation slice (28 October 2026)
+Neutral is selectable below first gear; re-engagement checks predicted RPM and rejects over-rev. HUD displays N. Expert retains manual clutch and staging. Amateur assists clutch but requires manual shifts. Beginner assists clutch and upshifts; all modes still use the Stage button. Mode selection is allowed only when Ready and unpaused, retained across retries, and defaults to Expert on app restart.
+
+Burnout heats tires from 25C to a capped 140C; grip peaks near 80C and falls on overheating. Cooling runs on the race fixed clock, so pause freezes temperature. Retry resets temperature. HUD shows tire temperature and mode-specific instructions. Existing brake, NOS limits and torque curve remain in use.
+
+Added EditMode cases for neutral propulsion/NOS, re-engagement protection and tire heat/cool/reset, plus PlayMode mode-selection boundaries. Static code review only for this slice; Unity and Android rebuild not run in the agent environment.
+
+## Remaining validation gates
 - User reports phone manual tests passed; detailed per-case evidence and exact APK revision are not recorded.
-- Neutral and shift boundaries, RPM/ratio consistency.
-- Brake/traction/NOS balancing, burnout temperature.
-- Assists and driving instructions.
+- Run updated EditMode/PlayMode suites; verify test discovery still works after Android assembly fix.
+- Device: N -> 1, blocked high-speed re-engagement, partial brake, burnout heating/cooling and retry reset.
+- Device: one race in each mode; verify automatic clutch/shifts, manual controls and readable instruction layout.
 - Launch feel and reward/difficulty balance after physics changes.
 
 ## Android phone test
