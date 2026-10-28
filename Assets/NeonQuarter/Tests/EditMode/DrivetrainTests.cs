@@ -41,6 +41,42 @@ namespace NeonQuarter.Tests
             sim.Step(.01,1,0,0,1,false,true);
             Assert.That(sim.WheelSlip,Is.GreaterThan(0));
         }
+        [Test] public void NeutralRevvingCannotDriveOrConsumeNos()
+        {
+            var sim=new DragSimulation(new VehicleSpec());
+            for(int i=0;i<500;i++)sim.Step(.01,1,0,0,0,true,true);
+            Assert.That(sim.SpeedMps,Is.Zero);
+            Assert.That(sim.NosRemaining,Is.EqualTo(sim.Spec.NosSeconds));
+            Assert.That(sim.Rpm,Is.GreaterThan(sim.Spec.IdleRpm));
+        }
+        [Test] public void BurnoutWarmsTiresAndOverheatingLosesGrip()
+        {
+            var sim=new DragSimulation(new VehicleSpec());
+            for(int i=0;i<400;i++)sim.UpdateTires(.01,true);
+            double warmGrip=sim.GripMultiplier;
+            Assert.That(warmGrip,Is.GreaterThan(1));
+            for(int i=0;i<1000;i++)sim.UpdateTires(.01,true);
+            Assert.That(sim.TireTemperature,Is.EqualTo(140));
+            Assert.That(sim.GripMultiplier,Is.LessThan(warmGrip));
+            sim.UpdateTires(.01,false);
+            Assert.That(sim.TireTemperature,Is.LessThan(140));
+            sim.Reset();Assert.That(sim.TireTemperature,Is.EqualTo(25));
+        }
+        [Test] public void NeutralBoundariesAndReengagementProtectEngine()
+        {
+            var go=new GameObject("Neutral test");
+            try
+            {
+                var box=go.AddComponent<GearShiftSystem>();var spec=new VehicleSpec();box.Configure(6);
+                Assert.That(box.RequestShift(-1,1,1000,7800,0,spec),Is.True);
+                Assert.That(box.Gear,Is.Zero);box.Tick(1);
+                Assert.That(box.RequestShift(-1,1,1000,7800,0,spec),Is.False);
+                Assert.That(box.RequestShift(1,1,1000,7800,80,spec),Is.False);
+                Assert.That(box.RequestShift(1,1,1000,7800,0,spec),Is.True);
+                Assert.That(box.Gear,Is.EqualTo(1));
+            }
+            finally{UnityEngine.Object.DestroyImmediate(go);}
+        }
         [Test] public void NoMovementBeforeGreen()
         {
             var sim=new DragSimulation(new VehicleSpec());
