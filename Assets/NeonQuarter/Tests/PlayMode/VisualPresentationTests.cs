@@ -171,6 +171,50 @@ namespace NeonQuarter.Tests
             Assert.That(director.Mode,Is.EqualTo(DrivingMode.Amateur));
             LogAssert.NoUnexpectedReceived();
         }
+        [UnityTest] public IEnumerator PracticeRetriesWithoutChangingCareerOrAwardingCredits()
+        {
+            root.GetComponentInChildren<GameHud>().SendMessage("ToggleGarage",false);
+            yield return null;
+            var director=root.GetComponent<RaceDirector>();
+            director.ToggleEvent();Assert.That(director.InTournament,Is.True);
+            director.ToggleEvent();Assert.That(director.IsPractice,Is.True);
+            Assert.That(director.InTournament,Is.False);
+            director.SetPaused(true);director.ToggleEvent();
+            Assert.That(director.IsPractice,Is.True);
+            director.SetPaused(false);director.StartRace();director.ToggleEvent();
+            Assert.That(director.IsPractice,Is.True);
+
+            var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+            var garage=(GarageManager)typeof(RaceDirector).GetField("garage",flags).GetValue(director);
+            var before=garage.Snapshot;
+            var finish=typeof(RaceDirector).GetMethod("Finish",flags);
+            int completions=0;director.Completed+=()=>completions++;
+            // Drive settlement directly; this case tests persistence isolation, not physics.
+            typeof(RaceDirector).GetProperty("PlayerTime").SetValue(director,15d);
+            typeof(RaceDirector).GetProperty("RivalTime").SetValue(director,16d);
+            finish.Invoke(director,new object[]{"WIN",true});
+            finish.Invoke(director,new object[]{"WIN",true});
+            Assert.That(completions,Is.EqualTo(1));
+            Assert.That(director.RewardCredits,Is.Zero);
+            Assert.That(director.ResultSaved,Is.False);
+            yield return null;
+            var labels=root.GetComponentsInChildren<Text>();
+            Assert.That(System.Array.Exists(labels,t=>t.text=="PRACTICE AGAIN"),Is.True);
+            Assert.That(System.Array.Exists(labels,t=>t.text=="PRACTICE / CAREER STATS UNCHANGED"),Is.True);
+            director.NextRace();
+            Assert.That(director.IsPractice,Is.True);
+            Assert.That(director.State,Is.EqualTo(RaceState.Ready));
+            finish.Invoke(director,new object[]{"FALSE START",false});
+            var after=garage.Snapshot;
+            Assert.That(after.Credits,Is.EqualTo(before.Credits));
+            Assert.That(after.Races,Is.EqualTo(before.Races));
+            Assert.That(after.Wins,Is.EqualTo(before.Wins));
+            Assert.That(after.BestSeconds,Is.EqualTo(before.BestSeconds));
+            director.NextRace();director.ToggleEvent();
+            Assert.That(director.IsPractice,Is.False);
+            Assert.That(director.InTournament,Is.False);
+            LogAssert.NoUnexpectedReceived();
+        }
         private static void AssertRendered(Graphic graphic)
         {
             var renderer=graphic.GetComponent<CanvasRenderer>();

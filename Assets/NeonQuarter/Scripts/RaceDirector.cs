@@ -37,13 +37,17 @@ namespace NeonQuarter
         public int PerfectShiftCount=>performance.PerfectUpshifts;
         public int RejectedShiftCount=>performance.RejectedShifts;
         public string DrivingTip=>performance.Tip(FalseStart,PlayerTime>0,Player.Simulation.PerfectLaunch,ReactionSeconds);
+        public bool IsPractice { get; private set; }
         public bool InTournament=>cup!=null;
         public bool CanAdvanceRound=>cup!=null&&cup.AwaitingNext;
-        public string EventLabel=>cup==null?"QUICK RACE / 402 M":"NIGHT CUP / ROUND "+cup.Round+" OF 3";
+        public string EventLabel=>IsPractice?"PRACTICE / NO REWARDS":cup==null?"QUICK RACE / 402 M":"NIGHT CUP / ROUND "+cup.Round+" OF 3";
         public void ToggleEvent()
         {
             if(State!=RaceState.Ready||Paused)return;
-            cup=cup==null?new TournamentRun():null;ResetGrid();
+            if(IsPractice)IsPractice=false;
+            else if(cup!=null){cup=null;IsPractice=true;}
+            else cup=new TournamentRun();
+            ResetGrid();
         }
         public void NextRace()
         {
@@ -66,7 +70,7 @@ namespace NeonQuarter
             var enemy = cup!=null?cup.RivalSpec():new VehicleSpec { PeakTorqueNm = 254, MassKg = 1200, TireGrip = 1.15 };
             Rival.Configure(enemy); State = RaceState.Ready; Countdown = 3; Elapsed = PlayerTime = RivalTime = 0;
             performance.Reset();ReactionSeconds=-1;TrapSpeedKph=0;RewardCredits=0;ResultSaved=false;
-            Result = "BRAKE + GAS: BURNOUT. CLUTCH + GAS: READY TO STAGE."; paid = falseStart = false;
+            Result = IsPractice?"PRACTICE / BURNOUT, STAGE, THEN RACE THE TRAINING RIVAL. NO REWARDS.":"BRAKE + GAS: BURNOUT. CLUTCH + GAS: READY TO STAGE."; paid = falseStart = false;
         }
         public void StartRace() { if (State == RaceState.Ready && !Paused) State = RaceState.Countdown; }
         public void SetPaused(bool value) { Paused = value; if(value)ControlsReset?.Invoke(); }
@@ -129,6 +133,13 @@ namespace NeonQuarter
         {
             if (paid) return;
             State = RaceState.Finished; ControlsReset?.Invoke(); paid = true; Result = message;
+            // Practice never calls the persistence path, including false starts and timeouts.
+            if(IsPractice)
+            {
+                Result=valid?"PRACTICE COMPLETE / NO REWARDS":message+" / PRACTICE";
+                Completed?.Invoke();
+                return;
+            }
             bool won=valid && PlayerTime<=RivalTime;
             int bonus=cup==null?0:cup.BonusFor(won);
             int balanceBefore=garage.Snapshot.Credits;
