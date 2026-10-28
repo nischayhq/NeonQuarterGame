@@ -15,6 +15,13 @@ namespace NeonQuarter
         public bool Launched { get; private set; }
         public double ClutchEngagement { get; private set; }
         public bool Bogging { get; private set; }
+        public double TireTemperature { get; private set; } = 25;
+        public double GripMultiplier => TireTemperature <= 80 ? 1 + (TireTemperature-25)/55*.12 : 1.12-(TireTemperature-80)/60*.32;
+        public void UpdateTires(double dt, bool burnout)
+        {
+            if(!VehicleSpec.Finite(dt)||dt<=0||dt>.05)throw new ArgumentOutOfRangeException(nameof(dt));
+            TireTemperature=Clamp(TireTemperature+(burnout?14:-(TireTemperature-25)*.025)*dt,25,140);
+        }
         private double launchBoost, lastClutch = 1;
         public DragSimulation(VehicleSpec spec)
         {
@@ -24,6 +31,7 @@ namespace NeonQuarter
         public void Reset()
         {
             Rpm = Spec.IdleRpm; SpeedMps = DistanceM = launchBoost = WheelSlip = 0;
+            TireTemperature = 25;
             ClutchEngagement = 0; Bogging = false;
             NosRemaining = Spec.NosSeconds; NosActive = PerfectLaunch = Launched = false; lastClutch = 1;
         }
@@ -65,7 +73,7 @@ namespace NeonQuarter
             double lowRpmTorque = Bogging ? Clamp((Rpm - Spec.IdleRpm) / (bogCeiling - Spec.IdleRpm), .35, 1) : 1;
             double force = lowRpmTorque * TorqueAt(Rpm) * throttle * ratio * .88 / Spec.WheelRadiusM * engagement;
             force *= (limiter ? .2 : 1) * (1 + (Spec.NosMultiplier - 1) * nitroDuty);
-            double traction = Spec.MassKg * 9.81 * Spec.TireGrip * .64 * (launchBoost > 0 ? 1.14 : 1);
+            double traction = Spec.MassKg * 9.81 * Spec.TireGrip * GripMultiplier * .64 * (launchBoost > 0 ? 1.14 : 1);
             WheelSlip = Math.Max(0, force / Math.Max(1, traction) - 1);
             // Excess slip reduces delivered grip, with a bounded penalty.
             force = Math.Min(force, traction) / (1 + Math.Min(WheelSlip, 2) * .18);
