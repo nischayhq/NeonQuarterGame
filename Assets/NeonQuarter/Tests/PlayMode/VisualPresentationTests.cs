@@ -153,6 +153,24 @@ namespace NeonQuarter.Tests
             LogAssert.NoUnexpectedReceived();
         }
 
+        [UnityTest] public IEnumerator DrivingModeChangesAreBlockedDuringPauseAndCountdown()
+        {
+            root.GetComponentInChildren<GameHud>().SendMessage("ToggleGarage",false);
+            yield return null;
+            var director=root.GetComponent<RaceDirector>();
+            Assert.That(director.Mode,Is.EqualTo(DrivingMode.Expert));
+            director.CycleDrivingMode();
+            Assert.That(director.Mode,Is.EqualTo(DrivingMode.Beginner));
+            director.SetPaused(true);director.CycleDrivingMode();
+            Assert.That(director.Mode,Is.EqualTo(DrivingMode.Beginner));
+            director.SetPaused(false);director.CycleDrivingMode();
+            Assert.That(director.Mode,Is.EqualTo(DrivingMode.Amateur));
+            director.StartRace();director.CycleDrivingMode();
+            Assert.That(director.Mode,Is.EqualTo(DrivingMode.Amateur));
+            director.ResetRace();
+            Assert.That(director.Mode,Is.EqualTo(DrivingMode.Amateur));
+            LogAssert.NoUnexpectedReceived();
+        }
         private static void AssertRendered(Graphic graphic)
         {
             var renderer=graphic.GetComponent<CanvasRenderer>();
