@@ -2,9 +2,20 @@ using System;
 using UnityEngine;
 namespace NeonQuarter
 {
+    public enum DrivingMode { Beginner, Amateur, Expert }
     public enum RaceState { Ready, Countdown, Racing, Finished }
     public sealed class RaceDirector : MonoBehaviour
     {
+        public DrivingMode Mode { get; private set; } = DrivingMode.Expert;
+        public string ControlInstructions => Mode==DrivingMode.Beginner
+            ? "BEGINNER: HOLD GAS / AUTO CLUTCH + SHIFTS / STAGE TO START"
+            : Mode==DrivingMode.Amateur ? "AMATEUR: HOLD GAS / TAP +/- TO SHIFT / AUTO CLUTCH"
+            : "EXPERT: CLUTCH + GAS / STAGE / RELEASE ON GREEN / CLUTCH + SHIFT";
+        public void CycleDrivingMode()
+        {
+            if(State!=RaceState.Ready||Paused)return;
+            Mode=(DrivingMode)(((int)Mode+1)%3);ResetRace();
+        }
         public const double TrackMeters = 402.336;
         public RaceState State { get; private set; }
         public bool Paused { get; private set; }
@@ -14,6 +25,7 @@ namespace NeonQuarter
         public double RivalTime { get; private set; }
         public string Result { get; private set; } = "";
         public event Action Completed;
+        public event Action ControlsReset;
         public CarPhysicsController Player { get; private set; }
         public CarPhysicsController Rival { get; private set; }
         private GameInput input;
@@ -39,7 +51,7 @@ namespace NeonQuarter
             if(cup!=null&&cup.Advance())ResetGrid();else ResetRace();
         }
         public bool FalseStart => falseStart;
-        public bool BurnoutActive => input!=null && !Paused && State==RaceState.Ready && input.Throttle>.5f && input.Brake>.5f && input.Clutch<.5f;
+        public bool BurnoutActive => input!=null && !Paused && State==RaceState.Ready && input.Throttle>.5f && input.Brake>.5f && input.Clutch<.5f && Player.Transmission.Gear>0;
         public double ReactionSeconds { get; private set; } = -1;
         public float TrapSpeedKph { get; private set; }
         public int RewardCredits { get; private set; }
@@ -49,6 +61,7 @@ namespace NeonQuarter
         public void ResetRace(){cup=null;ResetGrid();}
         private void ResetGrid()
         {
+            ControlsReset?.Invoke();
             SetPaused(false); Player.Configure(garage.BuildSpec());
             var enemy = cup!=null?cup.RivalSpec():new VehicleSpec { PeakTorqueNm = 254, MassKg = 1200, TireGrip = 1.15 };
             Rival.Configure(enemy); State = RaceState.Ready; Countdown = 3; Elapsed = PlayerTime = RivalTime = 0;
@@ -56,7 +69,7 @@ namespace NeonQuarter
             Result = "BRAKE + GAS: BURNOUT. CLUTCH + GAS: READY TO STAGE."; paid = falseStart = false;
         }
         public void StartRace() { if (State == RaceState.Ready && !Paused) State = RaceState.Countdown; }
-        public void SetPaused(bool value) { Paused = value; }
+        public void SetPaused(bool value) { Paused = value; if(value)ControlsReset?.Invoke(); }
         private void OnApplicationPause(bool value) { if (value) SetPaused(true); }
         private void OnApplicationFocus(bool focus) { if (!focus) SetPaused(true); }
         private void Update()
@@ -66,7 +79,7 @@ namespace NeonQuarter
             int shift = input.ConsumeShift();
             if (!Paused && (State == RaceState.Ready || State == RaceState.Countdown || State == RaceState.Racing) && shift != 0)
                 {
-                bool accepted=Player.Shift(shift, input.Clutch);
+                bool accepted=Player.Shift(shift, Mode==DrivingMode.Expert?input.Clutch:1);
                 if(State==RaceState.Racing && PlayerTime==0)
                     performance.RecordShift(shift,accepted,Player.Transmission.LastShiftPerfect);
             }
@@ -77,7 +90,7 @@ namespace NeonQuarter
             float dt = Time.fixedDeltaTime;
             if (State == RaceState.Countdown)
             {
-                if (input.Throttle > .2f && input.Clutch < .5f) falseStart = true;
+                if (Mode==DrivingMode.Expert && Player.Transmission.Gear>0 && input.Throttle > .2f && input.Clutch < .75f) falseStart = true;
                 Countdown -= dt;
                 if (Countdown <= 0)
                 {
@@ -86,10 +99,17 @@ namespace NeonQuarter
                 }
             }
             bool racing = State == RaceState.Racing;
-            if(racing && ReactionSeconds<0 && input.Throttle>.2f && input.Clutch<=.5f && Player.Transmission.Gear>0)
+            float effectiveClutch=Mode==DrivingMode.Expert?input.Clutch:
+                (racing?Mathf.Max(input.Clutch,Mathf.Clamp01(1-(float)Elapsed/.45f)):BurnoutActive?0:1);
+            if(racing && Mode==DrivingMode.Beginner && PlayerTime==0 &&
+                (Player.Transmission.Gear==0 || Player.Rpm>Player.Simulation.Spec.RedlineRpm*.89f))
+                Player.Shift(1,1);
+            Player.Simulation.UpdateTires(dt,BurnoutActive);
+            Rival.Simulation.UpdateTires(dt,false);
+            if(racing && ReactionSeconds<0 && input.Throttle>.2f && effectiveClutch<.75f && Player.Transmission.Gear>0)
                 ReactionSeconds=Elapsed;
             double oldP = Player.Simulation.DistanceM, oldR = Rival.Simulation.DistanceM;
-            Player.Simulate(dt, input.Throttle, input.Brake, input.Clutch, input.Nos, racing && PlayerTime == 0);
+            Player.Simulate(dt, input.Throttle, input.Brake, effectiveClutch, input.Nos, racing && PlayerTime == 0);
             // Rival uses the same drivetrain; clutch-in shifts still incur torque interruption.
             if (racing && Rival.Rpm > Rival.Simulation.Spec.RedlineRpm * .89f)
                 Rival.Shift(1, 1);
@@ -108,7 +128,7 @@ namespace NeonQuarter
         private void Finish(string message, bool valid)
         {
             if (paid) return;
-            State = RaceState.Finished; paid = true; Result = message;
+            State = RaceState.Finished; ControlsReset?.Invoke(); paid = true; Result = message;
             bool won=valid && PlayerTime<=RivalTime;
             int bonus=cup==null?0:cup.BonusFor(won);
             int balanceBefore=garage.Snapshot.Credits;
