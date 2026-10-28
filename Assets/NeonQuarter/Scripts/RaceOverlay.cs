@@ -65,14 +65,14 @@ namespace NeonQuarter
             if(show&&(!results.gameObject.activeSelf||previous!=RaceState.Finished))
             {
                 title.text=race.Result;
-                nextLabel.text=race.CanAdvanceRound?"NEXT ROUND":"QUICK RACE";
+                nextLabel.text=race.IsPractice?"PRACTICE AGAIN":race.CanAdvanceRound?"NEXT ROUND":"QUICK RACE";
                 string player=race.PlayerTime>0?race.PlayerTime.ToString("0.000")+" s":"DNF";
                 string rival=race.RivalTime>0?race.RivalTime.ToString("0.000")+" s":"DNF";
                 string reaction=race.ReactionSeconds>=0?race.ReactionSeconds.ToString("0.000")+" s":"--";
                 playerElapsed.text=player;rivalElapsed.text=rival;
                 figures.text=$"REACTION  {reaction}     /     TRAP SPEED  {race.TrapSpeedKph:0.0} KM/H";
                 drivingReview.text=$"PERFECT UPSHIFTS  {race.PerfectShiftCount}/{race.UpshiftCount}   /   REJECTED SHIFTS  {race.RejectedShiftCount}\n"+race.DrivingTip;
-                receipt.text=race.ResultSaved?"SAVED  /  +"+race.RewardCredits.ToString("N0")+" CR":"SAVE FAILED / REWARD NOT CREDITED";
+                receipt.text=race.IsPractice?"PRACTICE / CAREER STATS UNCHANGED":race.ResultSaved?"SAVED  /  +"+race.RewardCredits.ToString("N0")+" CR":"SAVE FAILED / REWARD NOT CREDITED";
             }
             results.gameObject.SetActive(show);previous=race.State;
         }

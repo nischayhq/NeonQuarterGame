@@ -186,7 +186,7 @@ namespace NeonQuarter
             start.gameObject.SetActive(!inGarage&&!race.Paused&&race.State==RaceState.Ready);
             retry.gameObject.SetActive(false);
             eventButton.gameObject.SetActive(!inGarage&&!race.Paused&&race.State==RaceState.Ready);
-            eventButton.GetComponentInChildren<Text>().text=race.InTournament?"EVENT: NIGHT CUP":"EVENT: QUICK RACE";
+            eventButton.GetComponentInChildren<Text>().text=race.IsPractice?"EVENT: PRACTICE":race.InTournament?"EVENT: NIGHT CUP":"EVENT: QUICK RACE";
             garageButton.interactable=race.State==RaceState.Ready||race.State==RaceState.Finished;
             if(Time.unscaledTime<nextRefresh)return;nextRefresh=Time.unscaledTime+.05f;
             var sim=race.Player.Simulation;
@@ -216,7 +216,7 @@ namespace NeonQuarter
             }
             nosFill.fillAmount=(float)(sim.NosRemaining/sim.Spec.NosSeconds);
             distanceFill.fillAmount=(float)(sim.DistanceM/RaceDirector.TrackMeters);
-            status.text=inGarage?"":race.State==RaceState.Countdown?Mathf.CeilToInt(Mathf.Max(0,race.Countdown)).ToString():race.State==RaceState.Racing?(race.Elapsed<.8?"GO!":sim.PerfectLaunch&&race.Elapsed<2?"PERFECT LAUNCH":"QUARTER MILE  /  STREET DUEL"):race.Result;
+            status.text=inGarage?"":race.State==RaceState.Countdown?Mathf.CeilToInt(Mathf.Max(0,race.Countdown)).ToString():race.State==RaceState.Racing?(race.Elapsed<.8?"GO!":sim.PerfectLaunch&&race.Elapsed<2?"PERFECT LAUNCH":race.IsPractice?"PRACTICE / 402 M":"QUARTER MILE  /  STREET DUEL"):race.Result;
             telemetry.text=inGarage?"":$"{race.Elapsed:0.000}s   /   {Mathf.Min(402.336f,(float)sim.DistanceM):0} M   /   RIVAL {race.Rival.Simulation.DistanceM-sim.DistanceM:+0.0;-0.0;0.0} M";
             if(!inGarage && race.State==RaceState.Finished&&race.PlayerTime>0)telemetry.text=$"YOU {race.PlayerTime:0.000}s   /   RIVAL {race.RivalTime:0.000}s";
             if(!string.IsNullOrEmpty(garage.LastError)){status.text="SAVE FAILED - FREE STORAGE AND RETRY";status.transform.SetAsLastSibling();}
