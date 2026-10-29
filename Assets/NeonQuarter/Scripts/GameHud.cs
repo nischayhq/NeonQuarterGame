@@ -123,7 +123,7 @@ namespace NeonQuarter
             Panel(garagePanel.transform,"Vehicle shadow",new Color(0,0,0,.38f),new Vector2(.36f,.35f),new Vector2(.91f,.39f));
             Panel(garagePanel.transform,"Display line",new Color(.3f,.8f,.75f,.55f),new Vector2(.34f,.345f),new Vector2(.93f,.349f));
             garageCar=Art(garagePanel.transform,"Selected car","coupe",new Vector2(.31f,.36f),new Vector2(.97f,.74f),true);
-            Button(garagePanel.transform,"NEXT CAR",new Vector2(.33f,.23f),new Vector2(.47f,.32f),()=>{garage.CycleCar();ApplyCar();});
+            Button(garagePanel.transform,"MY CARS",new Vector2(.33f,.23f),new Vector2(.47f,.32f),()=>workbench.Open(5));
             Button(garagePanel.transform,"PAINT",new Vector2(.49f,.23f),new Vector2(.62f,.32f),()=>garage.CyclePaint());
             var raceButton=Button(garagePanel.transform,"TO THE STRIP >",new Vector2(.70f,.23f),new Vector2(.97f,.32f),()=>ToggleGarage(false));
             raceButton.GetComponent<Image>().color=Gold;
