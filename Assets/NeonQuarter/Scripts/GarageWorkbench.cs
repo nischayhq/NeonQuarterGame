@@ -16,17 +16,19 @@ namespace NeonQuarter
         private readonly Text[] ratioLabels=new Text[7];
         private Action changed;
         private GarageArtwork artwork;
-        private readonly Button[] tabs=new Button[5];
+        private readonly Button[] tabs=new Button[6];
+        private CarArt inventoryArt;
         public void Configure(Transform parent,GarageManager manager,Action onChanged,GarageArtwork sharedArtwork)
         {
             garage=manager;changed=onChanged;artwork=sharedArtwork;font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             panel=Box(parent,"Workbench",new Vector2(.025f,.22f),new Vector2(.975f,.88f),new Color(.045f,.06f,.085f,.99f));
             panel.GetComponent<Image>().raycastTarget=true;
-            tabs[0]=Btn(panel,"DEALERSHIP",.02f,.87f,.19f,.97f,()=>Open(0));
-            tabs[1]=Btn(panel,"GEAR TUNING",.20f,.87f,.38f,.97f,()=>Open(1));
-            tabs[2]=Btn(panel,"DYNO",.39f,.87f,.50f,.97f,()=>Open(2));
-            tabs[3]=Btn(panel,"PARTS",.51f,.87f,.65f,.97f,()=>Open(3));
-            tabs[4]=Btn(panel,"AUDIO",.68f,.87f,.81f,.97f,()=>Open(4));
+            tabs[0]=Btn(panel,"DEALER",.02f,.87f,.16f,.97f,()=>Open(0));
+            tabs[1]=Btn(panel,"TUNING",.17f,.87f,.30f,.97f,()=>Open(1));
+            tabs[2]=Btn(panel,"DYNO",.31f,.87f,.42f,.97f,()=>Open(2));
+            tabs[3]=Btn(panel,"PARTS",.43f,.87f,.55f,.97f,()=>Open(3));
+            tabs[4]=Btn(panel,"AUDIO",.56f,.87f,.68f,.97f,()=>Open(4));
+            tabs[5]=Btn(panel,"MY CARS",.69f,.87f,.83f,.97f,()=>Open(5));
             Btn(panel,"CLOSE",.84f,.87f,.98f,.97f,Close);
             message=Label(panel,"",.03f,.01f,.97f,.10f,16);
             content=Box(panel,"Content",new Vector2(.02f,.12f),new Vector2(.98f,.84f),Color.clear);
@@ -43,8 +45,46 @@ namespace NeonQuarter
             }
             foreach(Transform child in content){child.gameObject.SetActive(false);Destroy(child.gameObject);}
             message.text="";
-            if(page==0)Dealer();else if(page==1)Tune();else if(page==2)Dyno();else if(page==3)Parts();else AudioSettings();
+            if(page==0)Dealer();else if(page==1)Tune();else if(page==2)Dyno();else if(page==3)Parts();else if(page==5)Inventory();else AudioSettings();
         }
+        private void Inventory()
+        {
+            var snapshot=garage.Snapshot;
+            if(inventoryArt==null)inventoryArt=new CarArt(new[]{
+                Resources.Load<Sprite>("Art/coupe"),Resources.Load<Sprite>("Art/muscle"),Resources.Load<Sprite>("Art/hatch")});
+            int owned=0;
+            for(int i=0;i<GarageManager.CarNames.Length;i++)
+                if((snapshot.OwnedCars&(1<<i))!=0)owned++;
+            Label(content,"MY CARS  /  "+owned+" OWNED",.02f,.89f,.70f,1,22);
+            Btn(content,"DEALER",.77f,.89f,.98f,1,()=>Open(0));
+            int slot=0;
+            for(int i=0;i<GarageManager.CarNames.Length;i++)
+            {
+                if((snapshot.OwnedCars&(1<<i))==0)continue;
+                int index=i;var build=snapshot.Builds[i];
+                float x=.015f+slot++*.328f;
+                var card=Box(content,"Owned car "+i,new Vector2(x,.02f),new Vector2(x+.313f,.86f),new Color(.065f,.105f,.155f));
+                Label(card,GarageManager.CarNames[i],.04f,.86f,.96f,.98f,20);
+                var image=Box(card,"Saved car appearance",new Vector2(.04f,.53f),new Vector2(.96f,.85f),Color.clear).gameObject.AddComponent<Image>();
+                image.sprite=inventoryArt.Get(i,build.PaintIndex,build.WheelStyle,build.BodyKit);
+                image.preserveAspect=true;image.raycastTarget=false;
+                string wheels=new[]{"STOCK","SILVER","BRONZE"}[build.WheelStyle];
+                string kit=new[]{"FACTORY","STREET","TRACK"}[build.BodyKit];
+                Label(card,$"ENGINE {build.EngineLevel}/5  |  TYRES {build.TireLevel}/5  |  NOS {build.NosLevel}/5\nFINAL DRIVE {build.FinalDrive:0.00}\nWHEELS: {wheels}  |  BODY: {kit}",.04f,.19f,.96f,.53f,14);
+                bool selected=snapshot.CarIndex==i;
+                var select=Btn(card,selected?"SELECTED":"SELECT CAR",.06f,.025f,.94f,.17f,()=>
+                {
+                    bool ok=garage.SelectCar(index);
+                    if(ok)changed?.Invoke();
+                    Open(5);
+                    message.text=ok?"CAR SELECTED / SAVED BUILD LOADED":garage.LastError??"CAR SELECTION FAILED";
+                });
+                select.gameObject.name="Select owned car "+i;
+                select.interactable=!selected;
+            }
+            message.text="Each car keeps its own upgrades, paint, wheels, body kit and gear tune.";
+        }
+        private void OnDestroy(){inventoryArt?.Dispose();}
         private void Dealer()
         {
             Label(content,GarageManager.CarNames[preview],.30f,.78f,.70f,.98f,27);

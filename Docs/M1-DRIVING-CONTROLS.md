@@ -1,6 +1,8 @@
 # M1 — Driving controls
 
 ## Status
+Update, 28 October 2026: user reports the latest M1 automated tests completed successfully. Raw XML, counts and exact tested revision were not supplied; this is user-reported validation. M1 was merged in PR #7.
+
 First input slice at 59b4b80: user-supplied Windows Unity 6000.6.7f1 results passed 72 EditMode and 8 PlayMode tests. Initial EditMode startup exited before producing XML; subsequent run passed.
 
 Second slice implemented: progressive clutch bite (top quarter disengaged), low-RPM launch torque loss with idle recovery, and bounded grip loss for excessive wheelspin. This remains a simplified drag model, not a mechanical clutch simulation. Four EditMode regression cases added. User reports the Android build now runs and manual phone testing passed (28 October 2026). Screenshot shows the garage, 8 runs, 4 wins and a 15.491s best time. Exact APK commit and updated automated suite output were not supplied; the last verified automated results remain 72 EditMode + 8 PlayMode for the earlier input slice.
@@ -17,9 +19,9 @@ Burnout heats tires from 25C to a capped 140C; grip peaks near 80C and falls on 
 
 Added EditMode cases for neutral propulsion/NOS, re-engagement protection and tire heat/cool/reset, plus PlayMode mode-selection boundaries. Static code review only for this slice; Unity and Android rebuild not run in the agent environment.
 
-## Remaining validation gates
+## Validation checklist (latest automated completion is user-reported above)
 - User reports phone manual tests passed; detailed per-case evidence and exact APK revision are not recorded.
-- Run updated EditMode/PlayMode suites; verify test discovery still works after Android assembly fix.
+- Latest automated tests: user reports completion; XML and exact counts were not supplied.
 - Device: N -> 1, blocked high-speed re-engagement, partial brake, burnout heating/cooling and retry reset.
 - Device: one race in each mode; verify automatic clutch/shifts, manual controls and readable instruction layout.
 - Launch feel and reward/difficulty balance after physics changes.
